@@ -1,0 +1,3 @@
+/reg 123
+/login 123
+/reg sigma123
