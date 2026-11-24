@@ -2,23 +2,31 @@
   "stats": {
     "minecraft:picked_up": {
       "minecraft:salmon": 1,
-      "minecraft:cod": 1
-    },
-    "minecraft:used": {
-      "minecraft:fishing_rod": 14
+      "minecraft:cod": 1,
+      "minecraft:white_wool": 1,
+      "minecraft:mutton": 1
     },
     "minecraft:custom": {
-      "minecraft:sprint_one_cm": 979,
-      "minecraft:time_since_rest": 4161,
-      "minecraft:walk_one_cm": 2591,
-      "minecraft:total_world_time": 4261,
-      "minecraft:leave_game": 3,
-      "minecraft:fly_one_cm": 13840,
-      "minecraft:play_time": 4161,
-      "minecraft:damage_dealt": 35,
-      "minecraft:jump": 29,
+      "minecraft:sprint_one_cm": 3681,
+      "minecraft:time_since_rest": 7808,
+      "minecraft:walk_one_cm": 6077,
+      "minecraft:total_world_time": 7971,
+      "minecraft:leave_game": 7,
+      "minecraft:fly_one_cm": 31363,
+      "minecraft:mob_kills": 2,
+      "minecraft:play_time": 7808,
+      "minecraft:damage_dealt": 444,
+      "minecraft:jump": 131,
       "minecraft:fish_caught": 2,
-      "minecraft:time_since_death": 4161
+      "minecraft:time_since_death": 7808
+    },
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 1,
+      "minecraft:fishing_rod": 14
+    },
+    "minecraft:killed": {
+      "minecraft:sheep": 1,
+      "minecraft:cow": 1
     }
   },
   "DataVersion": 5023

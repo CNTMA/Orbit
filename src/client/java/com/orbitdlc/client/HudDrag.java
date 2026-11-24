@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import java.util.EnumMap;
 
 final class HudDrag {
-    enum Widget { STATUS, KEYS, EFFECTS, TARGET, HOTBAR, METRICS, MUSIC, ISLAND, COORDS, SERVER, TPS }
+    enum Widget { STATUS, KEYS, EFFECTS, TARGET, HOTBAR, METRICS, MUSIC, ISLAND, COORDS, SERVER, TPS, NEARBY }
     record Bounds(int x, int y, int w, int h) {
         boolean contains(double px, double py) {
             return px >= x && px < x + w && py >= y && py < y + h;

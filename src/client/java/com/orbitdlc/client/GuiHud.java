@@ -49,7 +49,7 @@ public final class GuiHud extends Module {
     enum Widget {
         BRAND("Session status"), EFFECTS("Effects"), BINDS("Keybinds"), TARGET("Target health"),
         HOTBAR("Glass hotbar"), POSITION("Coordinates"), FPS("FPS"), CLOCK("Local time"),
-        SPEED("Movement speed"), BIOME("Biome"), MUSIC("Music Player");
+        SPEED("Movement speed"), BIOME("Biome"), MUSIC("Music Player"), NEARBY("Nearby players");
 
         final String label;
 
@@ -179,6 +179,7 @@ public final class GuiHud extends Module {
 
     private void panels(GuiGraphicsExtractor graphics, Minecraft client) {
         if (visible.contains(Widget.MUSIC)) musicPanel(graphics, client);
+        if (visible.contains(Widget.NEARBY)) nearbyPanel(graphics, client);
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         if (visible.contains(Widget.BRAND)) {
@@ -307,6 +308,53 @@ public final class GuiHud extends Module {
         draw(graphics, client, title, x + 8, y + 6, TEXT);
         shape(graphics, x + width - 12, y + 7, 4, 4, 2, Theme.color(ACCENT));
         graphics.fill(x + 7, y + 17, x + width - 7, y + 18, 0x34B8C5EE);
+    }
+
+    /** The 3 nearest players: name, distance, health bar and armor. */
+    private void nearbyPanel(GuiGraphicsExtractor graphics, Minecraft client) {
+        var self = client.player;
+        if (self == null || client.level == null) return;
+        var nearest = client.level.players().stream()
+                .filter(other -> other != self && other.isAlive() && !other.isSpectator())
+                .sorted(java.util.Comparator.comparingDouble(other -> self.distanceToSqr(other)))
+                .limit(3)
+                .toList();
+        if (nearest.isEmpty() && !editing(client)) return;
+        int width = Math.min(150, graphics.guiWidth() - 24);
+        if (width < 90) return;
+        // Every player takes two 12 px rows, the same unit as the other cards.
+        int rows = Math.max(2, nearest.size() * 2);
+        int height = 22 + rows * 12;
+        var box = HudDrag.position(HudDrag.Widget.NEARBY, graphics, graphics.guiWidth() - width - 12,
+                Math.max(8, graphics.guiHeight() / 2 - height / 2), width, height);
+        int x = box.x();
+        int y = box.y();
+        card(graphics, client, x, y, width, rows, "Nearby");
+        if (nearest.isEmpty()) {
+            draw(graphics, client, "No players nearby", x + 8, y + 22, TEXT);
+            return;
+        }
+        int rowY = y + 22;
+        for (var other : nearest) {
+            String distance = Math.round(Math.sqrt(self.distanceToSqr(other))) + " m";
+            int distanceWidth = client.font.width(text(distance));
+            String name = client.font.substrByWidth(text(other.getGameProfile().name()),
+                    Math.max(0, width - 22 - distanceWidth)).getString();
+            draw(graphics, client, name, x + 8, rowY, TEXT);
+            draw(graphics, client, distance, x + width - 8 - distanceWidth, rowY, Theme.color(ACCENT));
+
+            float health = other.getHealth();
+            String stats = String.format(java.util.Locale.ROOT, "%.0f HP · %d AR", health, other.getArmorValue());
+            int statsWidth = client.font.width(text(stats));
+            draw(graphics, client, stats, x + width - 8 - statsWidth, rowY + 11, TEXT);
+
+            int barWidth = Math.max(10, width - 16 - statsWidth - 6);
+            shape(graphics, x + 8, rowY + 13, barWidth, 4, 2, 0x6D8298BA);
+            float fraction = Math.clamp(health / Math.max(1f, other.getMaxHealth()), 0f, 1f);
+            int fill = Math.round(barWidth * fraction);
+            if (fill > 0) shape(graphics, x + 8, rowY + 13, Math.max(fill, 4), 4, 2, OrbitTheme.accent());
+            rowY += 24;
+        }
     }
 
     private void musicPanel(GuiGraphicsExtractor graphics, Minecraft client) {

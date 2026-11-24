@@ -16,7 +16,7 @@ glintStrength:0.0
 preferredGraphicsBackend:"default"
 graphicsPreset:"custom"
 prioritizeChunkUpdates:1
-fullscreen:false
+fullscreen:true
 exclusiveFullscreen:false
 macFullscreenMenuVisibility:false
 gamma:1.0

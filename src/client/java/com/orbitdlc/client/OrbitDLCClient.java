@@ -133,5 +133,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(Fly.INSTANCE);
         modules.register(AirStuck.INSTANCE);
         modules.register(AutoFish.INSTANCE);
+        modules.register(NearbyPlayers.INSTANCE);
     }
 }

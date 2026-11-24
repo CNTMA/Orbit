@@ -30,8 +30,8 @@
       "enabled": true
     },
     "target_esp": {
-      "color": "AMBER",
-      "enabled": false
+      "color": "ICE",
+      "enabled": true
     },
     "elytra_swap": {
       "enabled": false
@@ -140,7 +140,7 @@
       "POTION_PARTICLES": false,
       "HIT_PARTICLES": false,
       "EXPLOSION_PARTICLES": false,
-      "enabled": false
+      "enabled": true
     },
     "viewmodel": {
       "right": {
@@ -187,7 +187,8 @@
         "FPS",
         "CLOCK",
         "SPEED",
-        "MUSIC"
+        "MUSIC",
+        "NEARBY"
       ],
       "enabled": true
     },
@@ -220,7 +221,7 @@
       "moveCorrection": "Focus",
       "antiGrim": true,
       "autoJump": true,
-      "enabled": true
+      "enabled": false
     },
     "auto_totem": {
       "delay": 2,
@@ -245,17 +246,17 @@
     "aim": {
       "aimMode": "FanTime",
       "targetPlayers": true,
-      "targetHostiles": false,
-      "targetAnimals": false,
+      "targetHostiles": true,
+      "targetAnimals": true,
       "targetNoArmor": true,
-      "targetFriends": false,
+      "targetFriends": true,
       "attackRange": 4.0,
       "yawSpeed": 26.0,
       "pitchSpeed": 25.0,
       "smoothFactor": 0.18,
       "predictTicks": 2.7,
       "antiJitter": true,
-      "enabled": false
+      "enabled": true
     },
     "autotool": {
       "enabled": false
@@ -1216,6 +1217,9 @@
       "recast": true,
       "enabled": false
     },
+    "nearby_players": {
+      "enabled": true
+    },
     "no_clouds": {
       "enabled": true
     },
@@ -1254,6 +1258,14 @@
     "KEYS": [
       0,
       0
+    ],
+    "TARGET": [
+      18,
+      0
+    ],
+    "NEARBY": [
+      13,
+      -24
     ]
   }
 }
