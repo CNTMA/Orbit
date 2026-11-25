@@ -1,30 +1,39 @@
 {
   "stats": {
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 3,
+      "minecraft:netherite_sword": 116,
+      "minecraft:fishing_rod": 14
+    },
     "minecraft:picked_up": {
       "minecraft:salmon": 1,
       "minecraft:cod": 1,
-      "minecraft:white_wool": 1,
-      "minecraft:mutton": 1
+      "minecraft:sculk_catalyst": 1,
+      "minecraft:white_wool": 3,
+      "minecraft:black_wool": 1,
+      "minecraft:mutton": 7,
+      "minecraft:leather": 1,
+      "minecraft:arrow": 2
     },
     "minecraft:custom": {
-      "minecraft:sprint_one_cm": 3681,
-      "minecraft:time_since_rest": 7808,
-      "minecraft:walk_one_cm": 6077,
-      "minecraft:total_world_time": 7971,
-      "minecraft:leave_game": 7,
-      "minecraft:fly_one_cm": 31363,
-      "minecraft:mob_kills": 2,
-      "minecraft:play_time": 7808,
-      "minecraft:damage_dealt": 444,
-      "minecraft:jump": 131,
+      "minecraft:sprint_one_cm": 5274,
+      "minecraft:time_since_rest": 12311,
+      "minecraft:walk_one_cm": 10296,
+      "minecraft:total_world_time": 12520,
+      "minecraft:leave_game": 12,
+      "minecraft:fly_one_cm": 41940,
+      "minecraft:mob_kills": 8,
+      "minecraft:damage_dealt": 11807,
+      "minecraft:play_time": 12311,
+      "minecraft:jump": 383,
       "minecraft:fish_caught": 2,
-      "minecraft:time_since_death": 7808
-    },
-    "minecraft:used": {
-      "minecraft:warden_spawn_egg": 1,
-      "minecraft:fishing_rod": 14
+      "minecraft:time_since_death": 12311
     },
     "minecraft:killed": {
+      "minecraft:zombie": 1,
+      "minecraft:horse": 2,
+      "minecraft:skeleton": 1,
+      "minecraft:warden": 2,
       "minecraft:sheep": 1,
       "minecraft:cow": 1
     }

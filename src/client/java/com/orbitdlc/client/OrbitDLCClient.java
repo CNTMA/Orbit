@@ -134,5 +134,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(AirStuck.INSTANCE);
         modules.register(AutoFish.INSTANCE);
         modules.register(NearbyPlayers.INSTANCE);
+        AuraHandler.getInstance().register();
     }
 }

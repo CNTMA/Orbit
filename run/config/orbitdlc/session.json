@@ -210,6 +210,7 @@
       "targetPlayers": true,
       "attackRange": 6.0,
       "extraRange": 3.0,
+      "targetEsp": true,
       "onlyCrit": true,
       "adaptiveHit": true,
       "noItemInUse": true,
@@ -221,7 +222,7 @@
       "moveCorrection": "Focus",
       "antiGrim": true,
       "autoJump": true,
-      "enabled": false
+      "enabled": true
     },
     "auto_totem": {
       "delay": 2,
@@ -256,7 +257,7 @@
       "smoothFactor": 0.18,
       "predictTicks": 2.7,
       "antiJitter": true,
-      "enabled": true
+      "enabled": false
     },
     "autotool": {
       "enabled": false

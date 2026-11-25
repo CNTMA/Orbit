@@ -1,6 +1,8 @@
 package com.orbitdlc.client;
 
 import com.google.gson.JsonObject;
+import com.orbitdlc.OrbitDLC;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import com.orbitdlc.client.module.Category;
 import com.orbitdlc.client.module.Module;
 import com.orbitdlc.client.util.AuraUtil;
@@ -33,6 +35,11 @@ public final class Aura extends Module {
     private boolean targetNoArmor = true;
     private boolean targetHostiles = false;
     private boolean targetAnimals = false;
+    private boolean targetEsp = true;
+
+    public boolean isTargetEspEnabled() {
+        return targetEsp;
+    }
     private boolean targetFriends = false;
     private boolean targetPlayers = true;
     private float attackRange = 3.0f;
@@ -50,7 +57,14 @@ public final class Aura extends Module {
     private String moveCorrection = "Follow";
 
     // === Состояние ===
-    private LivingEntity target;
+    public LivingEntity target;
+    public static Aura getInstance() {
+        return INSTANCE;
+    }
+
+    public LivingEntity getTarget() {
+        return isEnabled() ? target : null;
+    }
     private final float[] ticks = {-1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1};
     private final float[] pitchSamples = new float[30];
     private int hitAge = 0;
@@ -70,7 +84,10 @@ public final class Aura extends Module {
     private float currentSmoothFactor = 0.2f; // Стартуем сразу с 20% пути, а не с 1%
     private float currentPredictTicks = 0f;
 
-    private Aura() { super("aura", Category.COMBAT); }
+    private Aura() {
+        super("aura", Category.COMBAT);
+        HudElementRegistry.addLast(OrbitDLC.id("aura_rotation"), (graphics, delta) -> frame());
+    }
 
     @Override protected void onEnable() {
         if (ticks[9] == -1f) ticks[9] = (int) random(9f, 13f);
@@ -79,12 +96,15 @@ public final class Aura extends Module {
         ticks[11] = 0f;
         var p = Minecraft.getInstance().player;
         Arrays.fill(pitchSamples, p != null ? p.getXRot() : 0f);
+        yawVel = pitchVel = 0f;
         target = null;
         hitAge = 0;
     }
 
     @Override protected void onDisable() {
         ticks[10] = 0f;
+        aimActive = false;
+        yawVel = pitchVel = 0f;
         target = null;
         restoreSlot();
         com.orbitdlc.client.util.MoveUtil.setFollowing(false);
@@ -118,6 +138,7 @@ public final class Aura extends Module {
                     ? findTarget(false).or(() -> findTarget(true)).orElse(null)
                     : findTarget(true).orElse(null);
             if (target != prev && target != null) {
+                yawVel = pitchVel = 0f;
                 ticks[10] = 0f;
                 ticks[11] = 0f;
                 Arrays.fill(pitchSamples, p.getXRot());
@@ -128,6 +149,8 @@ public final class Aura extends Module {
 
         // Если цели нет — сбрасываем все плавные значения и выходим
         if (target == null) {
+            aimActive = false;
+            yawVel = pitchVel = 0f;
             ticks[8] = 1f;
             com.orbitdlc.client.util.MoveUtil.setFollowing(false);
             currentYawSpeed = 0f;
@@ -227,58 +250,52 @@ public final class Aura extends Module {
         float currentPitchSpeed = pitchSpeed;
         if (!p.onGround()) currentPitchSpeed *= 1.3f;
 
-        switch (aimMode) {
-            case "FanTime", "FanTimeFOV" -> rotateFanTime(mc, targetYaw, targetPitch, currentPitchSpeed);
-            case "Legit" -> rotateLegit(mc, targetYaw, targetPitch, currentPitchSpeed);
-        }
+        if (aimMode.equals("Legit")) aim(targetYaw, targetPitch, yawSpeed * 0.9f, currentPitchSpeed * 0.9f, 0.2f);
+        else aim(targetYaw, targetPitch, yawSpeed, currentPitchSpeed, 0.3f);
         ticks[1] = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(
                 target.getZ() - p.getZ(), target.getX() - p.getX())) - 90.0);
     }
 
-    private void rotateFanTime(Minecraft mc, float targetYaw, float targetPitch, float targetPitchSpeed) {
-        var p = mc.player;
-        if (p == null) return;
+    private float yawVel;
+    private float pitchVel;
+    private float aimYaw, aimPitch, aimYawMax, aimPitchMax, aimGain;
+    private boolean aimActive;
+    private long lastFrame;
 
-        // Разгон скорости (1-2-3... 26)
-        if (currentYawSpeed < yawSpeed) currentYawSpeed = Math.min(yawSpeed, currentYawSpeed + 1.5f);
-        else if (currentYawSpeed > yawSpeed) currentYawSpeed = Math.max(yawSpeed, currentYawSpeed - 1.5f);
-
-        if (currentPitchSpeed < targetPitchSpeed) currentPitchSpeed = Math.min(targetPitchSpeed, currentPitchSpeed + 1.5f);
-        else if (currentPitchSpeed > targetPitchSpeed) currentPitchSpeed = Math.max(targetPitchSpeed, currentPitchSpeed - 1.5f);
-
-        // Плавный разгон smoothFactor, но НАЧИНАЕМ с 0.2 (а не с 0.01)
-        if (currentSmoothFactor < smoothFactor) currentSmoothFactor = Math.min(smoothFactor, currentSmoothFactor + 0.02f);
-        else if (currentSmoothFactor > smoothFactor) currentSmoothFactor = Math.max(smoothFactor, currentSmoothFactor - 0.02f);
-
-        float deltaYaw = AuraUtil.getMouseDelta(p.getYRot(), targetYaw, currentYawSpeed, currentSmoothFactor, antiJitter);
-        float deltaPitch = AuraUtil.getMouseDelta(p.getXRot(), targetPitch, currentPitchSpeed, currentSmoothFactor, antiJitter);
-
-        p.setYRot(p.getYRot() + deltaYaw);
-        p.setXRot(Mth.clamp(p.getXRot() + deltaPitch, -90f, 90f));
+    /** Once per tick: only remembers where to look. The turning itself happens every frame in frame(). */
+    private void aim(float yaw, float pitch, float yawMax, float pitchMax, float gain) {
+        aimYaw = yaw;
+        aimPitch = pitch;
+        aimYawMax = yawMax;
+        aimPitchMax = pitchMax;
+        aimGain = gain;
+        aimActive = true;
     }
 
-    private void rotateLegit(Minecraft mc, float targetYaw, float targetPitch, float targetPitchSpeed) {
-        var p = mc.player;
-        if (p == null) return;
+    /** Runs every rendered frame (HUD callback), so the camera turns in tiny steps instead of 20 jumps per second. */
+    private void frame() {
+        long now = System.nanoTime();
+        float dt = lastFrame == 0 ? 0f : Mth.clamp((now - lastFrame) / 50_000_000f, 0f, 2f); // in ticks
+        lastFrame = now;
+        var p = Minecraft.getInstance().player;
+        if (!isEnabled() || !aimActive || p == null || dt <= 0f) return;
+        float diffYaw = Mth.wrapDegrees(aimYaw - p.getYRot());
+        float diffPitch = aimPitch - p.getXRot();
+        yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt);
+        pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, aimGain, dt);
+        p.setYRot(p.getYRot() + noOvershoot(yawVel * dt, diffYaw));
+        p.setXRot(Mth.clamp(p.getXRot() + noOvershoot(pitchVel * dt, diffPitch), -90f, 90f));
+    }
 
-        float legitMaxYaw = yawSpeed * 0.9f;
-        float legitMaxPitch = targetPitchSpeed * 0.9f;
+    /** Speed (degrees per tick) eases towards the wanted speed; same top speed as before, scaled by frame time. */
+    private static float smoothVel(float vel, float diff, float max, float gain, float dt) {
+        float want = Mth.clamp(diff * gain, -max, max);
+        float ease = 1f - (float) Math.pow(0.7, dt);
+        return vel + Mth.clamp((want - vel) * ease, -5f * dt, 5f * dt);
+    }
 
-        if (currentYawSpeed < legitMaxYaw) currentYawSpeed = Math.min(legitMaxYaw, currentYawSpeed + 1.5f);
-        else if (currentYawSpeed > legitMaxYaw) currentYawSpeed = Math.max(legitMaxYaw, currentYawSpeed - 1.5f);
-
-        if (currentPitchSpeed < legitMaxPitch) currentPitchSpeed = Math.min(legitMaxPitch, currentPitchSpeed + 1.5f);
-        else if (currentPitchSpeed > legitMaxPitch) currentPitchSpeed = Math.max(legitMaxPitch, currentPitchSpeed - 1.5f);
-
-        float legitSmooth = smoothFactor * 0.25f; // Чуть мягче, чем FanTime
-        if (currentSmoothFactor < legitSmooth) currentSmoothFactor = Math.min(legitSmooth, currentSmoothFactor + 0.02f);
-        else if (currentSmoothFactor > legitSmooth) currentSmoothFactor = Math.max(legitSmooth, currentSmoothFactor - 0.02f);
-
-        float deltaYaw = AuraUtil.getMouseDelta(p.getYRot(), targetYaw, currentYawSpeed, currentSmoothFactor, antiJitter);
-        float deltaPitch = AuraUtil.getMouseDelta(p.getXRot(), targetPitch, currentPitchSpeed, currentSmoothFactor, antiJitter);
-
-        p.setYRot(p.getYRot() + deltaYaw);
-        p.setXRot(Mth.clamp(p.getXRot() + deltaPitch, -90f, 90f));
+    private static float noOvershoot(float step, float diff) {
+        return step * diff > 0 && Math.abs(step) > Math.abs(diff) ? diff : step;
     }
 
     private void restoreSlot() {
@@ -377,6 +394,7 @@ public final class Aura extends Module {
         s.addProperty("targetPlayers", targetPlayers);
         s.addProperty("attackRange", attackRange);
         s.addProperty("extraRange", extraRange);
+        s.addProperty("targetEsp", targetEsp);
         s.addProperty("onlyCrit", onlyCrit);
         s.addProperty("adaptiveHit", adaptiveHit);
         s.addProperty("noItemInUse", noItemInUse);
@@ -411,6 +429,7 @@ public final class Aura extends Module {
         moveCorrection = s.has("moveCorrection") ? s.get("moveCorrection").getAsString() : "Follow";
         antiGrim = !s.has("antiGrim") || s.get("antiGrim").getAsBoolean();
         autoJump = !s.has("autoJump") || s.get("autoJump").getAsBoolean();
+        targetEsp = !s.has("targetEsp") || s.get("targetEsp").getAsBoolean();
     }
 
     @Override public String description() { return "Automatically aims and attacks nearby targets."; }
@@ -445,6 +464,8 @@ public final class Aura extends Module {
                             default -> "Follow";
                         }, row);
                 row += 4;
+
+                toggleAt("Target ESP", row, () -> targetEsp, () -> targetEsp = !targetEsp); row += 22;
 
                 row = choicesAt(java.util.List.of("Crosshair", "Distance", "HP"),
                         i -> switch (i) {
