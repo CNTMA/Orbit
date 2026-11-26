@@ -51,9 +51,11 @@ $coverKey = $null
 $coverData = $null
 $manager = Wait-WinRt ($managerType::RequestAsync()) $managerType
 $session = $null
+$dotifySample = $null
+$sampleClock = [Diagnostics.Stopwatch]::StartNew()
 while ($null -ne ($command = [Console]::ReadLine())) {
     try {
-        if ($command -eq 'status') {
+        if ($command -eq 'status' -or $command -eq 'lyrics') {
             $session = $manager.GetCurrentSession()
             if ($null -eq $session -or $session.GetPlaybackInfo().PlaybackStatus -ne 'Playing') {
                 foreach ($candidate in $manager.GetSessions()) {
@@ -70,7 +72,7 @@ while ($null -ne ($command = [Console]::ReadLine())) {
                 'next' { $null = Wait-WinRt ($session.TrySkipNextAsync()) ([bool]) }
             }
         }
-        if ($null -eq $session) { $coverKey = $null; $coverData = $null; [Console]::WriteLine('{}'); continue }
+        if ($null -eq $session) { $coverKey = $null; $coverData = $null; $dotifySample = $null; [Console]::WriteLine('{}'); continue }
         $properties = Wait-WinRt ($session.TryGetMediaPropertiesAsync()) $propertiesType
         $key = ConvertTo-Json -Compress -InputObject @($session.SourceAppUserModelId,
             $properties.Title, $properties.Artist, $properties.AlbumTitle, ($null -ne $properties.Thumbnail))
@@ -78,7 +80,7 @@ while ($null -ne ($command = [Console]::ReadLine())) {
             $coverRetryAt = [DateTime]::MinValue; $coverData = $null
             $coverKey = $key
         }
-        if (!$coverData -and $null -ne $properties.Thumbnail -and [DateTime]::UtcNow -ge $coverRetryAt) {
+        if ($command -ne 'lyrics' -and !$coverData -and $null -ne $properties.Thumbnail -and [DateTime]::UtcNow -ge $coverRetryAt) {
             $coverRetryAt = [DateTime]::UtcNow.AddSeconds(10)
             try { $coverData = Get-Cover $properties.Thumbnail } catch {
                 [Console]::Error.WriteLine($_.Exception.GetBaseException().Message)
@@ -86,11 +88,58 @@ while ($null -ne ($command = [Console]::ReadLine())) {
         }
         $info = $session.GetPlaybackInfo()
         $controls = $info.Controls
+        $timeline = $session.GetTimelineProperties()
+        $rate = 1.0
+        if ($null -ne $info.PlaybackRate -and $info.PlaybackRate -gt 0) { $rate = [double]$info.PlaybackRate }
+        $duration = [long][Math]::Max(0, ($timeline.EndTime - $timeline.StartTime).TotalMilliseconds)
+        $position = [long][Math]::Max(0, ($timeline.Position - $timeline.StartTime).TotalMilliseconds)
+        $playing = $info.PlaybackStatus -eq 'Playing'
+        $estimated = $session.SourceAppUserModelId -eq 'com.dotify.app' -and
+            !$controls.IsPlaybackPositionEnabled -and $position -eq 0 -and $duration -gt 0
+        $age = -1
+        if ($timeline.LastUpdatedTime.Year -gt 2000) {
+            $age = ([DateTimeOffset]::UtcNow - $timeline.LastUpdatedTime).TotalMilliseconds
+        }
+        $known = $position -gt 0 -or $controls.IsPlaybackPositionEnabled -or ($duration -gt 0 -and $age -ge 0 -and $age -lt $duration)
+        if ($estimated) {
+            # Dotify can publish a duration and a start timestamp while leaving Position at zero.
+            $clockKey = ConvertTo-Json -Compress -InputObject @($properties.Title, $properties.Artist, $properties.AlbumTitle, $duration)
+            $sampled = $sampleClock.ElapsedMilliseconds
+            $stamp = $timeline.LastUpdatedTime.ToUnixTimeMilliseconds()
+            $validStamp = $playing -and $age -ge 0 -and $age * $rate -lt $duration
+            $changedStamp = $null -ne $dotifySample -and $stamp -ne $dotifySample.stamp
+            $restart = $null -ne $dotifySample -and $dotifySample.playing -and $dotifySample.position -ge ($duration - 1100) -and
+                $playing -and $age -ge 0 -and $age -lt 1800 -and $stamp -ne $dotifySample.stamp
+            if ($null -eq $dotifySample -or $clockKey -cne $dotifySample.key -or $restart -or
+                    ($changedStamp -and !$dotifySample.known)) {
+                $known = $validStamp
+                if ($known) { $position = [long]($age * $rate) }
+            } elseif ($dotifySample.known) {
+                $position = $dotifySample.position
+                if ($playing -and $dotifySample.playing) { $position += [long](($sampled - $dotifySample.sampled) * $rate) }
+                $known = $position -lt $duration
+            } else {
+                $known = $false
+            }
+            $position = [Math]::Min($position, $duration)
+            $dotifySample = @{key = $clockKey; stamp = $stamp; position = $position; sampled = $sampled; playing = $playing; known = $known}
+        } else {
+            $dotifySample = $null
+            if ($known -and $playing -and $age -gt 0) { $position += [long]($age * $rate) }
+        }
+        if ($duration -gt 0) { $position = [Math]::Min($position, $duration) }
         [Console]::WriteLine((@{
             title = $properties.Title
             artist = $properties.Artist
             cover = $coverData
-            playing = $info.PlaybackStatus -eq 'Playing'
+            album = $properties.AlbumTitle
+            source = $session.SourceAppUserModelId
+            positionMs = $position
+            durationMs = $duration
+            rate = $rate
+            timeline = $known
+            estimatedPosition = $estimated
+            playing = $playing
             previous = $controls.IsPreviousEnabled
             toggle = $controls.IsPlayPauseToggleEnabled
             next = $controls.IsNextEnabled

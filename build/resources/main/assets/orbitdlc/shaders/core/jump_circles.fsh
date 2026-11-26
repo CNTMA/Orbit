@@ -2,7 +2,6 @@
 #extension GL_ARB_separate_shader_objects : require
 
 layout(location = 0) out vec4 fragColor;
-
 uniform sampler2D SceneSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D SealSampler;
@@ -14,153 +13,119 @@ struct CircleData {
 };
 
 layout(std140) uniform WorldJumpCircleUniforms {
-    mat4 InvProjMat;
-    mat4 InvViewMat;
-    vec4 CameraPos;
+    mat4 InverseViewProjection;
     vec4 ScreenParams;
     CircleData Circles[16];
 };
 
-vec3 reconstructWorldPos(vec2 texCoord, float depth) {
-    float z = depth;
-    float clipZ = (CameraPos.w > 0.5) ? z : z * 2.0 - 1.0;
-    vec4 clipSpace = vec4(texCoord * 2.0 - 1.0, clipZ, 1.0);
-    vec4 viewSpace = InvProjMat * clipSpace;
-    viewSpace /= viewSpace.w;
-    vec4 worldSpace = InvViewMat * viewSpace;
-    return worldSpace.xyz + CameraPos.xyz;
+vec3 unproject(vec2 uv, float depth) {
+    float z = mix(depth * 2.0 - 1.0, depth, ScreenParams.x);
+    vec4 world = InverseViewProjection * vec4(uv * 2.0 - 1.0, z, 1.0);
+    return world.xyz / world.w;
+}
+
+float gaussian(float value) { return exp(-value * value); }
+
+float hashCell(vec3 cell) {
+    cell = fract(cell * vec3(0.1031, 0.1073, 0.1137));
+    cell += dot(cell, cell.yxz + 19.19);
+    return fract((cell.x + cell.y) * cell.z);
+}
+
+vec3 drawSeal(CircleData circle, vec3 ray, float surfaceDepth) {
+    float age = circle.originAndProgress.w;
+    vec3 origin = circle.originAndProgress.xyz;
+    if (abs(ray.y) <= 0.00001) return vec3(0.0);
+    float plane = (origin.y + 0.025) / ray.y;
+    if (plane <= 0.0 || plane > surfaceDepth + 0.04) return vec3(0.0);
+    float size = circle.colorAndRadius.w * (0.30 + 0.70 * sin(age * 1.570796));
+    float angle = age * 0.65;
+    mat2 rotation = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+    vec2 uv = rotation * (ray.xz * plane - origin.xz) / (size * 2.0) + 0.5;
+    if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec3(0.0);
+    float ink = textureLod(SealSampler, uv, 0.0).a;
+    vec2 stepUv = 2.5 / vec2(textureSize(SealSampler, 0));
+    float halo = textureLod(SealSampler, uv + vec2(stepUv.x, 0), 0.0).a
+               + textureLod(SealSampler, uv - vec2(stepUv.x, 0), 0.0).a
+               + textureLod(SealSampler, uv + vec2(0, stepUv.y), 0.0).a
+               + textureLod(SealSampler, uv - vec2(0, stepUv.y), 0.0).a;
+    float life = smoothstep(0.0, 0.08, age) * (1.0 - smoothstep(0.40, 1.0, age));
+    return (mix(circle.colorAndRadius.rgb, vec3(1.0), 0.4) * ink
+          + circle.colorAndRadius.rgb * halo * 0.18 * circle.fxParams.y) * life;
+}
+
+vec3 drawWave(CircleData circle, vec3 position, float facet, float footprint) {
+    vec3 delta = position - circle.originAndProgress.xyz;
+    float altitude = abs(delta.y);
+    float reach = circle.fxParams.z;
+    if (altitude >= reach) return vec3(0.0);
+
+    float age = circle.originAndProgress.w;
+    float width = circle.fxParams.x;
+    float bloom = circle.fxParams.y;
+    float travel = 1.0 - pow(max(1.0 - age, 0.0), 1.55);
+    float front = mix(0.20, circle.colorAndRadius.w, travel);
+    float distance = length(delta.xz);
+    float d = distance - front;
+    if (d > width * 5.4 || d < -width * 7.5) return vec3(0.0);
+
+    float life = smoothstep(0.0, 0.07, age) * (1.0 - smoothstep(0.38, 1.0, age));
+    float surface = mix(0.42, 1.0, facet) * (1.0 - smoothstep(reach * 0.48, reach, altitude));
+    float angle = atan(delta.z, delta.x + 0.00001);
+    float sweep = 0.5 + 0.5 * cos(angle * 3.0 - age * 11.0);
+    float glints = sweep * sweep * sweep;
+    vec3 tint = circle.colorAndRadius.rgb;
+    vec3 coolEdge = mix(tint, tint.zxy, 0.22);
+    vec3 arc = mix(coolEdge, tint, sweep);
+    vec3 hotEdge = mix(arc, vec3(1.0, 0.97, 1.0), 0.68 + glints * 0.23);
+
+    float coreWidth = width * 0.25 + footprint * 0.56;
+    float crest = gaussian(d / coreWidth);
+    float innerHalo = gaussian((d + width * 0.18) / (width * 0.87));
+    float softHalo = gaussian(d / (width * 2.3));
+    float farHalo = gaussian(d / (width * 3.75));
+    float echo = gaussian((d + width * (2.6 + age)) / (width * 0.32 + footprint * 0.40));
+    float wake = gaussian((d + width * 1.55) / (width * 2.25))
+               * (1.0 - smoothstep(-width, width * 0.20, d));
+
+    float cellSize = 10.0;
+    vec3 grid = delta * cellSize;
+    vec3 cell = floor(grid);
+    float seed = hashCell(cell);
+    vec2 local = fract(grid.xz) - 0.5;
+    float spark = gaussian(length(local) * 5.8) * smoothstep(0.80, 0.99, seed)
+                * wake * (0.40 + 0.60 * glints) * facet;
+
+    vec3 direct = hotEdge * crest * (0.82 + 0.36 * glints)
+                + arc * (echo * 0.23 + wake * 0.11 + spark * 0.58);
+    vec3 glow = arc * (innerHalo * 0.49 + softHalo * 0.23 + farHalo * 0.10)
+              * bloom * (0.76 + 0.24 * sweep);
+    return (direct + glow) * life * surface;
 }
 
 void main() {
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
     vec2 uv = gl_FragCoord.xy / vec2(textureSize(SceneSampler, 0));
-    float depth = texture(DepthSampler, uv).r;
+    float depth = texelFetch(DepthSampler, pixel, 0).r;
+    bool hasSurface = depth > 0.000001;
+    vec3 position = unproject(uv, max(depth, 0.00001));
+    vec3 ray = normalize(unproject(uv, 0.5));
+    float surfaceDepth = hasSurface ? length(position) : 1000.0;
 
-    bool hasSurface = depth > 0.0;
-    vec3 worldPos = reconstructWorldPos(uv, hasSurface ? depth : 0.0001);
-    vec3 viewRay = normalize(reconstructWorldPos(uv, 1.0) - CameraPos.xyz);
-
-    // Compute surface normal via screen derivatives
-    vec3 dWorldX = dFdx(worldPos);
-    vec3 dWorldY = dFdy(worldPos);
-    vec3 surfaceNormal = cross(dWorldX, dWorldY);
-    float normalLen = length(surfaceNormal);
-
-    // Filter glow on vertical walls (normalY ~ 0.0), ground has normalY ~ 1.0
-    float slopeMask = (normalLen > 1e-4) ? smoothstep(0.3, 0.7, abs(surfaceNormal.y / normalLen)) : 1.0;
-
-    vec2 totalDistortion = vec2(0.0);
-    vec3 totalGlow = vec3(0.0);
-
-    int count = int(ScreenParams.w);
-
-    for (int i = 0; i < count; i++) {
+    // Attenuate the wave on risers without breaking the ring at block-height changes.
+    vec3 dx = dFdx(position);
+    vec3 dy = dFdy(position);
+    vec3 normal = cross(dx, dy);
+    float normalLength = length(normal);
+    float facet = normalLength > 0.000001 ? abs(normal.y) / normalLength : 1.0;
+    float footprint = clamp(max(length(dx.xz), length(dy.xz)), 0.005, 0.085);
+    vec3 emission = vec3(0.0);
+    for (int i = 0; i < int(ScreenParams.y); i++) {
         CircleData circle = Circles[i];
-
-        vec3 origin = circle.originAndProgress.xyz;
-        float progress = circle.originAndProgress.w;
-        vec3 circleColor = circle.colorAndRadius.rgb;
-        float maxRadius = circle.colorAndRadius.w;
-
-        float distortionPower = circle.fxParams.x;
-        float glowPower = circle.fxParams.y;
-        float ringWidth = max(circle.fxParams.z, 0.05);
-        float heightFalloff = circle.fxParams.w;
-
-        vec3 deltaWorld = worldPos - origin;
-        float distXZ = length(deltaWorld.xz);
-        float distY = abs(deltaWorld.y);
-
-        if (ScreenParams.z >= 0.0) {
-            circleColor = 0.65 + 0.35 * cos(atan(deltaWorld.z, deltaWorld.x) + ScreenParams.z * 0.8 + vec3(0.0, 2.1, 4.2));
-        }
-
-        bool isSeal = heightFalloff < 0.0;
-        {
-            if (abs(viewRay.y) < 0.00001) continue;
-            float planeDistance = (origin.y + 0.02 - CameraPos.y) / viewRay.y;
-            if (planeDistance <= 0.0) continue;
-            if (hasSurface && planeDistance > length(worldPos - CameraPos.xyz) + 0.03) continue;
-            vec3 sealPos = CameraPos.xyz + viewRay * planeDistance;
-            vec2 sealDelta = sealPos.xz - origin.xz;
-            float sealRadius = maxRadius * (0.3 + 0.7 * sin(progress * 1.5707963));
-            float angle = isSeal ? progress * 0.65 : 0.0;
-            mat2 rotation = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
-            vec2 sealUV = rotation * sealDelta / max(sealRadius * 2.0, 0.001) + 0.5;
-            if (all(greaterThanEqual(sealUV, vec2(0.0))) && all(lessThanEqual(sealUV, vec2(1.0)))) {
-                float ink = texture(SealSampler, sealUV).a;
-                vec2 texel = 1.5 / vec2(textureSize(SealSampler, 0));
-                float halo = texture(SealSampler, sealUV + vec2(texel.x, 0.0)).a;
-                halo += texture(SealSampler, sealUV - vec2(texel.x, 0.0)).a;
-                halo += texture(SealSampler, sealUV + vec2(0.0, texel.y)).a;
-                halo += texture(SealSampler, sealUV - vec2(0.0, texel.y)).a;
-                float life = smoothstep(0.0, 0.08, progress) * pow(1.0 - progress, 0.7);
-                totalGlow += (circleColor * (ink * 1.1 + halo * 0.24) + vec3(ink * 0.25)) * glowPower * life;
-            }
-        }
-
-        if (isSeal || !hasSurface) continue;
-
-        float easedProgress = sin(progress * 1.5707963);
-        float currentRadius = easedProgress * maxRadius;
-
-        float d = distXZ - currentRadius;
-        float absD = abs(d);
-
-        float verticalMask = (1.0 - smoothstep(0.0, heightFalloff, distY));
-        float fadeIn = smoothstep(0.0, 0.06, progress);
-        float fadeOut = pow(1.0 - progress, 1.2);
-
-        // Glow is masked by slope so it doesn't paint vertical walls
-        float lifeMask = fadeIn * fadeOut * verticalMask * slopeMask;
-
-        if (lifeMask > 0.0005) {
-            float coreLineWidth = ringWidth * 0.09;
-            float coreLine = exp(-pow(d / coreLineWidth, 2.0));
-
-            float auraNear = exp(-absD / (ringWidth * 0.35)) * 1.3;
-            float auraMid  = exp(-absD / (ringWidth * 0.90)) * 0.65;
-            float auraFar  = exp(-absD / (ringWidth * 2.20)) * 0.25;
-
-            float fullAura = auraNear + auraMid + auraFar;
-
-            vec3 coreColor = mix(circleColor, vec3(1.0), 0.7);
-            vec3 neonLight = (circleColor * fullAura + coreColor * (coreLine * 2.8)) * glowPower;
-            totalGlow += neonLight * lifeMask;
-        }
-
-        // Distortion spreads across all nearby blocks (fade * vertical)
-        float distortMask = fadeIn * fadeOut * verticalMask;
-        if (distortionPower > 0.01 && distortMask > 0.0005) {
-            vec2 dirXZ = (distXZ > 0.0001) ? (deltaWorld.xz / distXZ) : vec2(0.0, 1.0);
-            float waveFactor = (d / ringWidth) * exp(-pow(d / (ringWidth * 0.65), 2.0));
-            vec2 screenDir = vec2(dirXZ.x, dirXZ.y * (ScreenParams.y / ScreenParams.x));
-            vec2 distortOffset = screenDir * (-waveFactor) * (distortionPower * 0.045) * distortMask;
-            totalDistortion += distortOffset;
-        }
+        if (circle.fxParams.w > 0.5) emission += drawSeal(circle, ray, surfaceDepth);
+        else if (hasSurface) emission += drawWave(circle, position, facet, footprint);
     }
-
-    vec2 finalUV = uv;
-    vec3 sceneColor;
-    float distMag = length(totalDistortion);
-
-    if (distMag > 0.0001) {
-        // Clamp distortion UV so it never samples outside the screen buffer
-        vec2 candidateUV = clamp(uv + totalDistortion, vec2(0.001), vec2(0.999));
-        float sampleDepth = texture(DepthSampler, candidateUV).r;
-
-        // If candidate pixel is the sky (depth >= 1.0) while current pixel is terrain, don't distort into the sky
-        if (sampleDepth <= 0.0) {
-            candidateUV = uv;
-        }
-
-        finalUV = candidateUV;
-        float ca = distMag * 0.45;
-        sceneColor.r = texture(SceneSampler, clamp(finalUV + totalDistortion * ca, vec2(0.001), vec2(0.999))).r;
-        sceneColor.g = texture(SceneSampler, finalUV).g;
-        sceneColor.b = texture(SceneSampler, clamp(finalUV - totalDistortion * ca, vec2(0.001), vec2(0.999))).b;
-    } else {
-        sceneColor = texture(SceneSampler, uv).rgb;
-    }
-
-    fragColor = vec4(sceneColor + totalGlow, 1.0);
+    if (any(isnan(emission)) || any(isinf(emission)) || max(emission.r, max(emission.g, emission.b)) < 0.002) discard;
+    vec4 scene = texelFetch(SceneSampler, pixel, 0);
+    fragColor = vec4(scene.rgb + emission, scene.a);
 }

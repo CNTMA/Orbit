@@ -1,7 +1,7 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package asd.animation;
+package brokke.cc.util.animation;
 
 public interface Easing {
     public static final Easing LINEAR = (t, b, c, d) -> c * t / d + b;

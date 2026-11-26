@@ -3,8 +3,6 @@
  */
 package brokke.cc.util.animation;
 
-import brokke.cc.util.animation.Easing;
-
 public class Animation {
     private long duration = 280L;
     private float value;
