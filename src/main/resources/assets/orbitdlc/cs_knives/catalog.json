@@ -1,0 +1,1971 @@
+{
+  "source": "EvoVis-src-ready",
+  "description": "Original melee geometry and textures; hand locator cubes excluded.",
+  "items": [
+    {
+      "key": "bayoauto",
+      "model": "bayonet",
+      "name": "Bayonet | Autotronic",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "butterfly",
+      "name": "Butterfly",
+      "clips": [
+        "draw",
+        "draw_1",
+        "idle",
+        "inspect",
+        "inspect_1",
+        "inspect_2",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "buemerald",
+      "model": "butterfly",
+      "name": "Butterfly | Emerald",
+      "clips": [
+        "draw",
+        "draw_1",
+        "idle",
+        "inspect",
+        "inspect_1",
+        "inspect_2",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "busnowfall",
+      "model": "butterfly",
+      "name": "Butterfly | Snowfall",
+      "clips": [
+        "draw",
+        "draw_1",
+        "idle",
+        "inspect",
+        "inspect_1",
+        "inspect_2",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "css",
+      "name": "Classic Knife",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle",
+        "static_idle_1"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "karambit",
+      "name": "Karambit",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "karobsidian",
+      "model": "karambit",
+      "name": "Karambit | Obsidian",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9",
+      "name": "M9 Bayonet",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9auto",
+      "model": "m9",
+      "name": "M9 Bayonet | Autotronic",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9amethyst",
+      "model": "m9",
+      "name": "M9 Bayonet | Amethyst",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9emerald",
+      "model": "m9",
+      "name": "M9 Bayonet | Emerald",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9sapphire",
+      "model": "m9",
+      "name": "M9 Bayonet | Sapphire",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "m9holy",
+      "textureFallback": "m9",
+      "name": "M9 Bayonet | Holy",
+      "model": "m9",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "holyBones": [
+        "blade"
+      ]
+    },
+    {
+      "key": "push",
+      "name": "Push",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "skeleton",
+      "name": "Skeleton",
+      "clips": [
+        "draw",
+        "draw_1",
+        "idle",
+        "inspect",
+        "inspect_1",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "stiletto",
+      "name": "Stiletto",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "stilettosapphire",
+      "model": "stiletto",
+      "name": "Stiletto | Sapphire",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "stilettott",
+      "model": "stiletto",
+      "name": "Stiletto | Tiger tooth",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "stilettoholy",
+      "textureFallback": "stiletto",
+      "name": "Stiletto | Holy",
+      "model": "stiletto",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "holyBones": [
+        "b"
+      ]
+    },
+    {
+      "key": "tactical",
+      "name": "Huntsman",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "key": "talon",
+      "name": "Talon",
+      "clips": [
+        "draw",
+        "idle",
+        "inspect",
+        "inspect_1",
+        "melee_1",
+        "melee_2",
+        "melee_3",
+        "static_idle"
+      ],
+      "transforms": {
+        "thirdperson_righthand": {
+          "translation": [
+            0,
+            0,
+            1
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "thirdperson_lefthand": {
+          "translation": [
+            0,
+            0,
+            2
+          ],
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "scale": [
+            0.7,
+            0.7,
+            0.7
+          ]
+        },
+        "ground": {
+          "rotation": [
+            45,
+            0,
+            0
+          ],
+          "translation": [
+            0,
+            6,
+            0
+          ]
+        },
+        "gui": {
+          "rotation": [
+            0,
+            0,
+            -45
+          ],
+          "translation": [
+            4.5,
+            4,
+            0
+          ]
+        },
+        "head": {
+          "translation": [
+            0,
+            4.75,
+            0
+          ]
+        },
+        "fixed": {
+          "translation": [
+            0,
+            11,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}
