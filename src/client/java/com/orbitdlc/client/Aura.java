@@ -1,6 +1,7 @@
 package com.orbitdlc.client;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.orbitdlc.OrbitDLC;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import com.orbitdlc.client.module.Category;
@@ -35,11 +36,6 @@ public final class Aura extends Module {
     private boolean targetNoArmor = true;
     private boolean targetHostiles = false;
     private boolean targetAnimals = false;
-    private boolean targetEsp = true;
-
-    public boolean isTargetEspEnabled() {
-        return targetEsp;
-    }
     private boolean targetFriends = false;
     private boolean targetPlayers = true;
     private float attackRange = 3.0f;
@@ -57,14 +53,7 @@ public final class Aura extends Module {
     private String moveCorrection = "Follow";
 
     // === Состояние ===
-    public LivingEntity target;
-    public static Aura getInstance() {
-        return INSTANCE;
-    }
-
-    public LivingEntity getTarget() {
-        return isEnabled() ? target : null;
-    }
+    private LivingEntity target;
     private final float[] ticks = {-1, -1, -1, -1, 0, -1, -1, -1, -1, -1, -1, -1};
     private final float[] pitchSamples = new float[30];
     private int hitAge = 0;
@@ -86,7 +75,10 @@ public final class Aura extends Module {
 
     private Aura() {
         super("aura", Category.COMBAT);
-        HudElementRegistry.addLast(OrbitDLC.id("aura_rotation"), (graphics, delta) -> frame());
+        HudElementRegistry.addLast(OrbitDLC.id("aura_rotation"), (graphics, delta) -> {
+            frame();
+            AuraHandler.render(graphics, delta, isEnabled() ? target : null);
+        });
     }
 
     @Override protected void onEnable() {
@@ -123,7 +115,14 @@ public final class Aura extends Module {
 
     private boolean pendingClick = false;
 
+    private boolean jumpPressed;
+
     void tick(Minecraft mc) {
+        if (jumpPressed) {
+            // give the key back to the player: still down if he is holding space himself
+            mc.options.keyJump.setDown(InputConstants.isKeyDown(InputConstants.KEY_SPACE));
+            jumpPressed = false;
+        }
         var p = mc.player;
         if (!isEnabled() || p == null || mc.level == null) {
             com.orbitdlc.client.util.MoveUtil.setFollowing(false);
@@ -165,10 +164,11 @@ public final class Aura extends Module {
         updateRotation(mc);
 
         // 3. Прыжок для крита (если цель в радиусе и меч готов)
-        if (onlyCrit && autoJump && p.onGround() && !p.isInWater() && !p.onClimbable()) {
+        if (onlyCrit && autoJump && !mc.options.keyJump.isDown() && p.onGround() && !p.isInWater() && !p.onClimbable()) {
             double reach = Math.min(attackRange, 3.0) - 0.05;
             if (AuraUtil.withinReach(target, reach) && p.getAttackStrengthScale(0.5f) >= 0.9f) {
-                p.jumpFromGround();
+                mc.options.keyJump.setDown(true); // real input, so the server sees a jump key press
+                jumpPressed = true;
             }
         }
 
@@ -177,10 +177,7 @@ public final class Aura extends Module {
             // Сброс спринта за 1 тик до удара (для крита и Grim)
             if (p.isSprinting()) {
                 p.setSprinting(false);
-                if (mc.getConnection() != null) {
-                    mc.getConnection().send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(
-                            p, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
-                }
+                // no manual packet: the client already sends the sprint change itself, a second one is a duplicate
                 return; // Ждем следующего тика, чтобы сервер обработал остановку спринта
             }
 
@@ -394,7 +391,6 @@ public final class Aura extends Module {
         s.addProperty("targetPlayers", targetPlayers);
         s.addProperty("attackRange", attackRange);
         s.addProperty("extraRange", extraRange);
-        s.addProperty("targetEsp", targetEsp);
         s.addProperty("onlyCrit", onlyCrit);
         s.addProperty("adaptiveHit", adaptiveHit);
         s.addProperty("noItemInUse", noItemInUse);
@@ -429,7 +425,6 @@ public final class Aura extends Module {
         moveCorrection = s.has("moveCorrection") ? s.get("moveCorrection").getAsString() : "Follow";
         antiGrim = !s.has("antiGrim") || s.get("antiGrim").getAsBoolean();
         autoJump = !s.has("autoJump") || s.get("autoJump").getAsBoolean();
-        targetEsp = !s.has("targetEsp") || s.get("targetEsp").getAsBoolean();
     }
 
     @Override public String description() { return "Automatically aims and attacks nearby targets."; }
@@ -439,15 +434,13 @@ public final class Aura extends Module {
             @Override protected void init() {
                 int row = 0;
 
-                row = choicesAt(java.util.List.of("FanTime", "FanTime FOV", "Legit"),
+                row = choicesAt(java.util.List.of("FanTime",  "Legit"),
                         i -> switch (i) {
-                            case 0 -> aimMode.equals("FanTime");
-                            case 1 -> aimMode.equals("FanTimeFOV");
+                            case 0 -> aimMode.equals("FunTime");
                             default -> aimMode.equals("Legit");
                         },
                         i -> aimMode = switch (i) {
-                            case 0 -> "FanTime";
-                            case 1 -> "FanTimeFOV";
+                            case 0 -> "FunTime";
                             default -> "Legit";
                         }, row);
                 row += 4;
@@ -464,8 +457,6 @@ public final class Aura extends Module {
                             default -> "Follow";
                         }, row);
                 row += 4;
-
-                toggleAt("Target ESP", row, () -> targetEsp, () -> targetEsp = !targetEsp); row += 22;
 
                 row = choicesAt(java.util.List.of("Crosshair", "Distance", "HP"),
                         i -> switch (i) {

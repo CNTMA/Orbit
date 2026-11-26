@@ -15,19 +15,19 @@
       "enabled": true
     },
     "world_saturation": {
-      "enabled": true
+      "enabled": false
     },
     "hitboxes": {
-      "bloom": 40,
-      "distance": 59,
-      "enabled": true
+      "bloom": 100,
+      "distance": 256,
+      "enabled": false
     },
     "world_particles": {
       "style": 0,
       "amount": 5,
       "distance": 12,
       "color": "ORIGINAL",
-      "enabled": true
+      "enabled": false
     },
     "target_esp": {
       "color": "ICE",
@@ -56,7 +56,7 @@
       "enabled": false
     },
     "ambience": {
-      "time": "SERVER",
+      "time": "NIGHT",
       "weather": "CLEAR",
       "wet": false,
       "enabled": true
@@ -65,7 +65,7 @@
       "preset": "SUNSET",
       "speed": 1.0,
       "color": "ORIGINAL",
-      "enabled": true
+      "enabled": false
     },
     "shader_hand": {
       "color": "ORIGINAL",
@@ -75,11 +75,11 @@
       "enabled": true
     },
     "shadercrystal": {
-      "enabled": true
+      "enabled": false
     },
     "block_overlay": {
       "shader": "GLASS",
-      "enabled": true
+      "enabled": false
     },
     "chinahat": {
       "enabled": true
@@ -90,18 +90,18 @@
     },
     "beautiful": {
       "strength": 150,
-      "enabled": true
+      "enabled": false
     },
     "bloom": {
       "intensity": 30,
-      "enabled": true
+      "enabled": false
     },
     "bad_trip": {
       "enabled": false
     },
     "motion_blur": {
       "strength": 100,
-      "enabled": true
+      "enabled": false
     },
     "trail": {
       "length": 1500,
@@ -120,12 +120,12 @@
       "SLOT": true,
       "EFFECTS": true,
       "TARGET": true,
-      "enabled": true
+      "enabled": false
     },
     "custom_fog": {
       "density": 25,
       "color": "ICE",
-      "enabled": true
+      "enabled": false
     },
     "no_render": {
       "FIRE": true,
@@ -156,11 +156,11 @@
       "enabled": true
     },
     "swing_animations": {
-      "mode": 1,
+      "mode": 5,
       "angle": 75,
       "tip": -20,
       "intensity": 5,
-      "enabled": false
+      "enabled": true
     },
     "optimization": {
       "targetFps": 200,
@@ -202,15 +202,14 @@
       "enabled": true
     },
     "aura": {
-      "aimMode": "FanTime",
-      "targetNoArmor": true,
+      "aimMode": "FunTime",
+      "targetNoArmor": false,
       "targetHostiles": true,
       "targetAnimals": false,
       "targetFriends": false,
-      "targetPlayers": true,
+      "targetPlayers": false,
       "attackRange": 6.0,
       "extraRange": 3.0,
-      "targetEsp": true,
       "onlyCrit": true,
       "adaptiveHit": true,
       "noItemInUse": true,
@@ -222,14 +221,14 @@
       "moveCorrection": "Focus",
       "antiGrim": true,
       "autoJump": true,
-      "enabled": true
+      "enabled": false
     },
     "auto_totem": {
       "delay": 2,
       "enabled": false
     },
     "sprint": {
-      "enabled": false
+      "enabled": true
     },
     "third_person": {
       "enabled": false
@@ -1201,7 +1200,7 @@
       "enabled": false
     },
     "nofall": {
-      "enabled": true
+      "enabled": false
     },
     "fly": {
       "speed": 50,
@@ -1218,38 +1217,39 @@
       "recast": true,
       "enabled": false
     },
-    "nearby_players": {
+    "custom_sun_moon": {
+      "name": "images.png",
       "enabled": true
     },
     "no_clouds": {
-      "enabled": true
+      "enabled": false
     },
     "no_entity_shadows": {
-      "enabled": true
+      "enabled": false
     },
     "no_lightning_flash": {
-      "enabled": true
+      "enabled": false
     },
     "no_enchant_glint": {
-      "enabled": true
+      "enabled": false
     },
     "steady_fov": {
-      "enabled": true
+      "enabled": false
     },
     "reduce_darkness": {
-      "enabled": true
+      "enabled": false
     },
     "reduce_screen_distortion": {
-      "enabled": true
+      "enabled": false
     },
     "fullbright": {
-      "enabled": true
+      "enabled": false
     },
     "no_vignette": {
-      "enabled": true
+      "enabled": false
     },
     "no_damage_tilt": {
-      "enabled": true
+      "enabled": false
     },
     "steady_view": {
       "enabled": false
@@ -1262,6 +1262,10 @@
     ],
     "TARGET": [
       18,
+      0
+    ],
+    "MUSIC": [
+      0,
       0
     ],
     "NEARBY": [

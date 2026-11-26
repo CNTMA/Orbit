@@ -68,7 +68,7 @@ highContrastBlockOutline:false
 narratorHotkey:true
 resourcePacks:[]
 incompatibleResourcePacks:[]
-lastServer:mc.mineblaze.net
+lastServer:localhost
 lang:en_us
 chatVisibility:0
 chatOpacity:1.0

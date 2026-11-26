@@ -1,8 +1,25 @@
 {
   "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 20013,
+      "minecraft:walk_one_cm": 16710,
+      "minecraft:leave_game": 18,
+      "minecraft:mob_kills": 16,
+      "minecraft:walk_under_water_one_cm": 535,
+      "minecraft:damage_dealt": 26268,
+      "minecraft:play_time": 20013,
+      "minecraft:jump": 683,
+      "minecraft:time_since_death": 20013,
+      "minecraft:sprint_one_cm": 9326,
+      "minecraft:swim_one_cm": 85,
+      "minecraft:total_world_time": 23651,
+      "minecraft:fly_one_cm": 63589,
+      "minecraft:walk_on_water_one_cm": 116,
+      "minecraft:fish_caught": 2
+    },
     "minecraft:used": {
-      "minecraft:warden_spawn_egg": 3,
-      "minecraft:netherite_sword": 116,
+      "minecraft:warden_spawn_egg": 5,
+      "minecraft:netherite_sword": 262,
       "minecraft:fishing_rod": 14
     },
     "minecraft:picked_up": {
@@ -11,29 +28,17 @@
       "minecraft:sculk_catalyst": 1,
       "minecraft:white_wool": 3,
       "minecraft:black_wool": 1,
+      "minecraft:chicken": 1,
       "minecraft:mutton": 7,
-      "minecraft:leather": 1,
-      "minecraft:arrow": 2
-    },
-    "minecraft:custom": {
-      "minecraft:sprint_one_cm": 5274,
-      "minecraft:time_since_rest": 12311,
-      "minecraft:walk_one_cm": 10296,
-      "minecraft:total_world_time": 12520,
-      "minecraft:leave_game": 12,
-      "minecraft:fly_one_cm": 41940,
-      "minecraft:mob_kills": 8,
-      "minecraft:damage_dealt": 11807,
-      "minecraft:play_time": 12311,
-      "minecraft:jump": 383,
-      "minecraft:fish_caught": 2,
-      "minecraft:time_since_death": 12311
+      "minecraft:leather": 2,
+      "minecraft:arrow": 4
     },
     "minecraft:killed": {
       "minecraft:zombie": 1,
-      "minecraft:horse": 2,
-      "minecraft:skeleton": 1,
-      "minecraft:warden": 2,
+      "minecraft:horse": 5,
+      "minecraft:skeleton": 2,
+      "minecraft:warden": 4,
+      "minecraft:creeper": 2,
       "minecraft:sheep": 1,
       "minecraft:cow": 1
     }
