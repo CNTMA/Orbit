@@ -1,0 +1,23 @@
+{
+  "stats": {
+    "minecraft:killed_by": {
+      "minecraft:zombie": 1
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 517,
+      "minecraft:walk_one_cm": 114,
+      "minecraft:leave_game": 1,
+      "minecraft:damage_taken": 210,
+      "minecraft:play_time": 664,
+      "minecraft:jump": 6,
+      "minecraft:time_since_death": 491,
+      "minecraft:sprint_one_cm": 19,
+      "minecraft:fall_one_cm": 788,
+      "minecraft:total_world_time": 683,
+      "minecraft:fly_one_cm": 7477,
+      "minecraft:climb_one_cm": 69,
+      "minecraft:deaths": 1
+    }
+  },
+  "DataVersion": 5023
+}

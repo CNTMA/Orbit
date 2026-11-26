@@ -1,7 +1,9 @@
 /*
  * Decompiled with CFR 0.152.
  */
-package asd.animation;
+package brokke.cc.util.animation;
+
+import brokke.cc.util.animation.Easing;
 
 public class Animation {
     private long duration = 280L;

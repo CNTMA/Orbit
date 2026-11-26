@@ -1,0 +1,19 @@
+{
+  "stats": {
+    "minecraft:used": {
+      "minecraft:warden_spawn_egg": 1,
+      "minecraft:netherite_sword": 11
+    },
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 749,
+      "minecraft:walk_one_cm": 462,
+      "minecraft:total_world_time": 760,
+      "minecraft:leave_game": 1,
+      "minecraft:play_time": 749,
+      "minecraft:damage_dealt": 1200,
+      "minecraft:jump": 11,
+      "minecraft:time_since_death": 749
+    }
+  },
+  "DataVersion": 5023
+}

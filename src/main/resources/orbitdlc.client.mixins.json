@@ -53,9 +53,14 @@
     "server.FTHelperTabAccess",
     "cosmetics.CSKnivesHandsMixin",
     "cosmetics.CSKnivesHeldItemMixin",
-    "cosmetics.SwordCosmeticsMixin"
+    "cosmetics.SwordCosmeticsMixin", "KeyboardInputMixin",
+    "EntityTurnMixin", "EntityViewMixin", "MinecraftAccessor", "FastLoadMixin", "ChatFilterMixin", "MinecraftBindsMixin",
+    "BindsChatMixin", "AutoFishMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   }
 }
+
+
+
