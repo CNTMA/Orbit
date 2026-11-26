@@ -221,7 +221,7 @@
       "moveCorrection": "Focus",
       "antiGrim": true,
       "autoJump": true,
-      "enabled": false
+      "enabled": true
     },
     "auto_totem": {
       "delay": 2,
@@ -1216,10 +1216,6 @@
       "recastDelay": 15,
       "recast": true,
       "enabled": false
-    },
-    "custom_sun_moon": {
-      "name": "images.png",
-      "enabled": true
     },
     "no_clouds": {
       "enabled": false
