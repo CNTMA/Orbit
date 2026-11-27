@@ -51,7 +51,7 @@ public final class ThirdPerson extends Module {
 
     }
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null) return;
 
         // Авто-отключение ТОЛЬКО при открытии игрового инвентаря/чата (НЕ ClickGUI)
@@ -70,7 +70,7 @@ public final class ThirdPerson extends Module {
     @Override
     public String description() { return "Allows you to look around in third person without changing your movement direction."; }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("ThirdPerson", parent) {
             @Override protected void init() {
                 // Настроек больше нет, всё работает по включению

@@ -68,7 +68,7 @@ highContrastBlockOutline:false
 narratorHotkey:true
 resourcePacks:[]
 incompatibleResourcePacks:[]
-lastServer:localhost
+lastServer:mc.mineblaze.net
 lang:en_us
 chatVisibility:0
 chatOpacity:1.0
@@ -174,10 +174,12 @@ key_key.debug.fpsCharts:key.keyboard.2
 key_key.debug.networkCharts:key.keyboard.3
 key_key.debug.lightmapTexture:key.keyboard.4
 key_key.debug.improvedTransparency:key.keyboard.x
+key_key.orbitdlc.world_lyrics_restart:key.keyboard.unknown
 key_key.orbitdlc.click_pearl:key.mouse.middle
 key_key.orbitdlc.quick_rocket:key.keyboard.unknown
 key_key.orbitdlc.mace_swap:key.keyboard.unknown
 key_key.orbitdlc.elytra_swap:key.keyboard.unknown
+key_key.orbitdlc.cs_knives_inspect:key.keyboard.v
 key_key.orbitdlc.gui:key.keyboard.right.shift
 soundCategory_master:1.0
 soundCategory_music:1.0

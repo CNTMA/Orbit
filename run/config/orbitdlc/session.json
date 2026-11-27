@@ -7,9 +7,41 @@
   "themeForeground": -133121,
   "themeOutline": -10927779,
   "modules": {
+    "kill_effect": {
+      "style": "BLACK_HOLE",
+      "color": "ROSE",
+      "duration": 1900,
+      "size": 110,
+      "intensity": 100,
+      "force": 90,
+      "trails": true,
+      "includeMobs": true,
+      "enabled": true
+    },
+    "mace_smash": {
+      "radius": 10,
+      "duration": 1250,
+      "width": 42,
+      "bloom": 110,
+      "beamHeight": 10,
+      "beamWidth": 36,
+      "shake": 68,
+      "glitch": 64,
+      "sparks": 75,
+      "color": "ORIGINAL",
+      "onlySmash": false,
+      "includeMobs": false,
+      "echoes": true,
+      "enabled": false
+    },
+    "sprint": {
+      "enabled": true
+    },
     "jump_circles": {
       "radius": 2.0,
       "lifetime": 850000000,
+      "width": 16,
+      "bloom": 95,
       "seal": false,
       "color": "ORIGINAL",
       "enabled": true
@@ -17,10 +49,47 @@
     "world_saturation": {
       "enabled": false
     },
+    "world_lyrics": {
+      "layoutVersion": 1,
+      "syncVersion": 1,
+      "FOLLOW": false,
+      "BOLD": true,
+      "GLOW": true,
+      "THROUGH_WALLS": false,
+      "THEME": false,
+      "KARAOKE": true,
+      "TITLE": false,
+      "PAUSED": false,
+      "BEAT": true,
+      "STATUS": true,
+      "SIZE": 100,
+      "DISTANCE": 850,
+      "HEIGHT": 12,
+      "HORIZONTAL": 0,
+      "SPREAD": 780,
+      "VERTICAL_SPREAD": 350,
+      "DEPTH": 300,
+      "TILT": 11,
+      "RISE": 76,
+      "DRIFT": 135,
+      "HOLD": 550,
+      "FADE": 170,
+      "WIDTH": 112,
+      "GAP": 1,
+      "OPACITY": 100,
+      "GLOW_STRENGTH": 110,
+      "GLOW_RADIUS": 100,
+      "OFFSET": 0,
+      "PULSE": 18,
+      "SENSITIVITY": 52,
+      "RED": 255,
+      "GREEN": 255,
+      "BLUE": 255,
+      "enabled": false
+    },
     "hitboxes": {
       "bloom": 100,
-      "distance": 256,
-      "enabled": false
+      "enabled": true
     },
     "world_particles": {
       "style": 0,
@@ -31,6 +100,19 @@
     },
     "target_esp": {
       "color": "ICE",
+      "enabled": true
+    },
+    "target_hud_3d": {
+      "palette": "VIOLET",
+      "orbs": 3,
+      "radius": 95,
+      "speed": 100,
+      "brightness": 110,
+      "smoke": 75,
+      "hold": 2500,
+      "highlight": true,
+      "sparks": true,
+      "attackOnly": false,
       "enabled": true
     },
     "elytra_swap": {
@@ -49,6 +131,37 @@
     "quick_rocket": {
       "enabled": false
     },
+    "rw_helper": {
+      "CLOSE_MENU": true,
+      "CHAT_FILTER": true,
+      "ANTI_FISHING": true,
+      "MENTION_SOUND": false,
+      "ITEM_COOLDOWNS": true,
+      "TRAP_TIMER": true,
+      "ITEM_RADIUS": true,
+      "IN_WALL_OVERLAY": true,
+      "enabled": false
+    },
+    "ft_helper": {
+      "TRAP": true,
+      "PLAST": true,
+      "DISORIENTATION": true,
+      "DUST": true,
+      "SNOWBALL": true,
+      "DRILL": true,
+      "TRAP_TIMER": true,
+      "DRAGON_ZONE": false,
+      "PLAST_TIMER": true,
+      "STRUCTURE_CARD": true,
+      "ANARCHY_WARNING": true,
+      "THEME_COLOR": true,
+      "timerDistance": 32,
+      "lineWidthHalves": 5,
+      "trapColor": -43691,
+      "plastColor": -11141291,
+      "previewColor": -1,
+      "enabled": false
+    },
     "nametags": {
       "enabled": true
     },
@@ -65,6 +178,64 @@
       "preset": "SUNSET",
       "speed": 1.0,
       "color": "ORIGINAL",
+      "enabled": false
+    },
+    "snow": {
+      "frost": true,
+      "snowfall": true,
+      "respectRoofs": true,
+      "weatherOnly": false,
+      "coverage": 76,
+      "walls": 42,
+      "crystals": 69,
+      "sparkle": 52,
+      "tint": 50,
+      "frostRange": 96,
+      "density": 66,
+      "size": 100,
+      "speed": 75,
+      "wind": 40,
+      "heading": 58,
+      "radius": 20,
+      "enabled": false
+    },
+    "realistic_sky": {
+      "haze": 35,
+      "glow": 75,
+      "stars": 65,
+      "precipitation": true,
+      "rain": 65,
+      "rainLength": 100,
+      "snow": 68,
+      "snowSize": 100,
+      "wind": 42,
+      "enabled": false
+    },
+    "nebula": {
+      "brightness": 105,
+      "glow": 60,
+      "speed": 45,
+      "baseHeight": 176,
+      "curtainHeight": 240,
+      "distance": 390,
+      "folds": 78,
+      "detail": 68,
+      "layers": 3,
+      "heading": 0,
+      "nightOnly": true,
+      "weatherDimming": true,
+      "color0": 3801003,
+      "color1": 3582969,
+      "color2": 13459960,
+      "enabled": false
+    },
+    "clouds": {
+      "height": 163,
+      "thickness": 62,
+      "coverage": 55,
+      "density": 70,
+      "wind": 40,
+      "quality": "HIGH",
       "enabled": false
     },
     "shader_hand": {
@@ -155,6 +326,14 @@
       "left": {},
       "enabled": true
     },
+    "cs_knives": {
+      "knife": "butterfly",
+      "animations": true,
+      "offhand": false,
+      "thirdPerson": true,
+      "size": 100,
+      "enabled": false
+    },
     "swing_animations": {
       "mode": 5,
       "angle": 75,
@@ -187,9 +366,16 @@
         "FPS",
         "CLOCK",
         "SPEED",
+        "BIOME",
         "MUSIC",
-        "NEARBY"
+        "PING",
+        "COOLDOWNS",
+        "QUICK_KEYS",
+        "NOTIFICATIONS"
       ],
+      "hudLayout": 1,
+      "animateHud": true,
+      "survivalBars": true,
       "enabled": true
     },
     "jump_particles": {
@@ -203,14 +389,14 @@
     },
     "aura": {
       "aimMode": "FunTime",
-      "targetNoArmor": false,
+      "targetNoArmor": true,
       "targetHostiles": true,
       "targetAnimals": false,
       "targetFriends": false,
-      "targetPlayers": false,
+      "targetPlayers": true,
       "attackRange": 6.0,
       "extraRange": 3.0,
-      "onlyCrit": true,
+      "onlyCrit": false,
       "adaptiveHit": true,
       "noItemInUse": true,
       "noContainerOpen": true,
@@ -220,15 +406,12 @@
       "targetPriority": "Crosshair",
       "moveCorrection": "Focus",
       "antiGrim": true,
-      "autoJump": true,
+      "autoJump": false,
       "enabled": true
     },
     "auto_totem": {
       "delay": 2,
       "enabled": false
-    },
-    "sprint": {
-      "enabled": true
     },
     "third_person": {
       "enabled": false
@@ -259,7 +442,7 @@
       "enabled": false
     },
     "autotool": {
-      "enabled": false
+      "enabled": true
     },
     "fast_load": {
       "enabled": true
@@ -1263,10 +1446,6 @@
     "MUSIC": [
       0,
       0
-    ],
-    "NEARBY": [
-      13,
-      -24
     ]
   }
 }

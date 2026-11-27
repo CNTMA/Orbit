@@ -1,6 +1,6 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.AutoFish;
+import com.orbitdlc.client.module.player.AutoFish;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import org.spongepowered.asm.mixin.Mixin;

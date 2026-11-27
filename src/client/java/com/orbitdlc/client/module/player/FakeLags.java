@@ -32,7 +32,7 @@ public final class FakeLags extends Module {
     }
 
     /** Call from the same tick loop as AutoTool.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -116,11 +116,11 @@ public final class FakeLags extends Module {
         return "Delays outgoing packets by 3 seconds to simulate server lag.";
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Fake Lags", parent) {
             @Override
             protected void init() {
-                // No settings: fixed 3 second delay.
+                // No settings: fixed 3 seconds delay.
             }
         };
     }

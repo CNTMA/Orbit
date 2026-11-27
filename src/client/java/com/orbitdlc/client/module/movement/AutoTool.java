@@ -28,7 +28,7 @@ public final class AutoTool extends Module {
      * Call this from the same client tick/event loop that calls Aim.tick()
      * and Aura.tick().
      */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null || mc.level == null) {
             restoreSlot(mc);
             return;
@@ -93,7 +93,7 @@ public final class AutoTool extends Module {
         restoreSlot(Minecraft.getInstance());
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("AutoTool", parent) {
             @Override protected void init() {
                 int row = 0;

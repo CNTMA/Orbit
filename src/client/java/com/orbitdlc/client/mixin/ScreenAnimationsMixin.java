@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.Animations;
-import com.orbitdlc.client.ClickGui;
+import com.orbitdlc.client.module.misc.Animations;
+import com.orbitdlc.client.ui.ClickGui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.ChatScreen;

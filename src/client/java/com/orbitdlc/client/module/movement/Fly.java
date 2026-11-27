@@ -34,7 +34,7 @@ public final class Fly extends Module {
     }
 
     /** Call from the same tick loop as Freecam.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -92,7 +92,7 @@ public final class Fly extends Module {
         antiKick = !settings.has("antiKick") || settings.get("antiKick").getAsBoolean();
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Fly", parent) {
             @Override
             protected void init() {

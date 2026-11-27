@@ -69,7 +69,7 @@ public final class AutoFish extends Module {
     }
 
     /** Call from the same tick loop as Freecam.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -161,7 +161,7 @@ public final class AutoFish extends Module {
         recast = !settings.has("recast") || settings.get("recast").getAsBoolean();
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Auto Fish", parent) {
             @Override
             protected void init() {

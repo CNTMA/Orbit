@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.orbitdlc.client.BadTrip;
+import com.orbitdlc.client.module.visual.BadTrip;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;

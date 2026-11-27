@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.UtilityHud;
-import com.orbitdlc.client.OrbitBadges;
+import com.orbitdlc.client.ui.hud.UtilityHud;
+import com.orbitdlc.client.social.OrbitBadges;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.Entity;

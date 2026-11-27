@@ -15,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 import com.orbitdlc.client.module.combat.Aura;
 import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.social.OrbitFriends;
+import com.orbitdlc.client.ui.ClickGui;
+import com.orbitdlc.client.ui.ModuleSettings;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -58,7 +60,7 @@ public final class Aim extends Module {
         currentPredictTicks = 0f;
     }
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null || mc.level == null) return;
 
         // Если Aura включена — Aim не работает, чтобы не было конфликтов
@@ -256,7 +258,7 @@ public final class Aim extends Module {
 
     @Override public String description() { return "Smooth aim assist without auto-attack."; }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Aim", parent) {
             @Override protected void init() {
                 int row = 0;

@@ -26,7 +26,7 @@ public final class TriggerBot extends Module {
 
     private TriggerBot() { super("trigger_bot", Category.COMBAT); }
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null || mc.level == null) return;
 
         // Не бьем, если открыт инвентарь
@@ -102,7 +102,7 @@ public final class TriggerBot extends Module {
         targetMobs = !s.has("targetMobs") || s.get("targetMobs").getAsBoolean();
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("TriggerBot", parent) {
             @Override protected void init() {
                 int row = 0;

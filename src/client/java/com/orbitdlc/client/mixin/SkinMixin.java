@@ -1,6 +1,6 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.Skin;
+import com.orbitdlc.client.module.player.Skin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.player.PlayerSkin;

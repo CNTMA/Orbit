@@ -9,31 +9,17 @@ import com.orbitdlc.client.module.Category;
 import com.orbitdlc.client.module.Module;
 import com.orbitdlc.client.module.ModuleManager;
 import com.orbitdlc.client.module.PlannedModule;
-import com.orbitdlc.client.module.combat.Hitboxes;
-import com.orbitdlc.client.module.combat.MaceHelper;
-import com.orbitdlc.client.module.combat.MaceSwap;
-import com.orbitdlc.client.module.combat.TargetEsp;
-import com.orbitdlc.client.module.combat.TargetHud3D;
+import com.orbitdlc.client.module.combat.*;
 import com.orbitdlc.client.module.misc.Animations;
 import com.orbitdlc.client.module.misc.AspectRatio;
 import com.orbitdlc.client.module.misc.NoRender;
 import com.orbitdlc.client.module.misc.Optimization;
-import com.orbitdlc.client.module.movement.ElytraSwap;
-import com.orbitdlc.client.module.movement.JumpCircles;
-import com.orbitdlc.client.module.visual.MaceSmash;
-import com.orbitdlc.client.module.visual.KillEffect;
-import com.orbitdlc.client.module.movement.Trail;
-import com.orbitdlc.client.module.movement.WorldParticles;
-import com.orbitdlc.client.module.player.ShaderHand;
-import com.orbitdlc.client.module.player.Skin;
-import com.orbitdlc.client.module.player.SwingAnimations;
-import com.orbitdlc.client.module.player.Viewmodel;
+import com.orbitdlc.client.module.movement.*;
+import com.orbitdlc.client.module.player.*;
+import com.orbitdlc.client.module.visual.*;
 import com.orbitdlc.client.module.utility.UtilityModules;
 import com.orbitdlc.client.module.utility.funtime.FTHelper;
 import com.orbitdlc.client.module.utility.reallyworld.RWHelper;
-import com.orbitdlc.client.module.visual.Beautiful;
-import com.orbitdlc.client.module.visual.Bloom;
-import com.orbitdlc.client.module.visual.MotionBlur;
 import com.orbitdlc.client.module.world.Ambience;
 import com.orbitdlc.client.module.world.BlockOverlay;
 import com.orbitdlc.client.module.world.Clouds;
@@ -321,13 +307,21 @@ public final class ClickGui extends Screen {
 
     private static Column columnFor(Module module) {
         return switch (module.id()) {
-            case "mace_swap", "mace_helper", "mace_smash", "kill_effect", "hitboxes", "target_esp", "target_hud_3d" -> Column.COMBAT;
+            case "mace_swap", "mace_helper", "mace_smash", "kill_effect", "hitboxes", "target_esp", "target_hud_3d", "aura", "aim", "bot" -> Column.COMBAT;
             case "trail", "elytra_swap", "quick_rocket", "jump_circles", "jump_particles", "landing_particles", "particle_trails",
-                 "steady_view" -> Column.MOVEMENT;
-            case "skin", "nametags", "viewmodel", "swing_animations", "shader_hand", "chinahat", "click_pearl", "held_durability" -> Column.PLAYER;
+                 "steady_view", "stuck", "tool", "fly", "cam", "fall" -> Column.MOVEMENT;
+            case "skin", "nametags", "viewmodel", "swing_animations", "shader_hand", "chinahat", "click_pearl", "held_durability", "fish",
+                 "totem", "filter", "lags", "load" -> Column.PLAYER;
             case "ambience", "shadersky", "realistic_sky", "nebula", "clouds", "snow", "block_overlay", "custom_fog", "world_lyrics", "no_clouds" -> Column.WORLD;
             case "theme", "gui", "no_render", "aspectratio" -> Column.OTHER;
-            default -> module.category() == Category.VISUALS ? Column.VISUALS : Column.OTHER;
+            case "person" -> Column.VISUALS;
+            default -> {
+                try {
+                    yield Column.valueOf(module.category().name());
+                } catch (IllegalArgumentException unknown) {
+                    yield Column.OTHER;
+                }
+            }
         };
     }
 
@@ -337,7 +331,21 @@ public final class ClickGui extends Screen {
             case ShaderSky sky -> sky.settings(this);
             case RealisticSky sky -> sky.settings(this);
             case Nebula nebula -> nebula.settings(this);
+            case Aura aura -> aura.settings(this);
+            case Aim aim -> aim.settings(this);
+            case AirStuck stuck -> stuck.settings(this);
+            case TriggerBot bot -> bot.settings(this);
             case Snow snow -> snow.settings(this);
+            case AutoTool tool -> tool.settings(this);
+            case Fly fly -> fly.settings(this);
+            case Freecam cam -> cam.settings(this);
+            case NoFall fall -> fall.settings(this);
+            case ThirdPerson person -> person.settings(this);
+            case AutoTotem totem -> totem.settings(this);
+            case ChatFilter filter -> filter.settings(this);
+            case FakeLags lags -> lags.settings(this);
+            case FastLoad load -> load.settings(this);
+            case AutoFish fish -> fish.settings(this);
             case Clouds clouds -> clouds.settings(this);
             case ShaderHand hand -> hand.settings(this);
             case Skin skin -> skin.settings(this);
@@ -534,6 +542,20 @@ public final class ClickGui extends Screen {
             case "target_hud_3d" -> "3D Target HUD";
             case "bad_trip" -> "BadTrip";
             case "swing_animations" -> "SwingAnimations";
+            case "aura" -> "Aura";
+            case "aim" -> "Aim";
+            case "bot" -> "Trigger Bot";
+            case "stuck" -> "Air Stuck";
+            case "tool" -> "AutoTool";
+            case "fly" -> "Fly";
+            case "cam" -> "FreeCam";
+            case "fall" -> "NoFall";
+            case "fish" -> "Auto Fish";
+            case "totem" -> "AutoTotem";
+            case "filter" -> "ChatFilter";
+            case "lags" -> "FakeLags";
+            case "load" -> "FastLoad";
+            case "person" -> "Third Person";
             default -> java.util.Arrays.stream(module.id().split("_"))
                     .map(word -> switch (word) {
                         case "esp", "gui", "hud", "fps", "fov" -> word.toUpperCase(Locale.ROOT);

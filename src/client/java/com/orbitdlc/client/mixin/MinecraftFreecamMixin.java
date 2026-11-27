@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import com.orbitdlc.client.Freecam;
+import com.orbitdlc.client.module.movement.Freecam;
 
 /** While Freecam is active the player cannot attack, break/place blocks, use items or interact. */
 @Mixin(Minecraft.class)

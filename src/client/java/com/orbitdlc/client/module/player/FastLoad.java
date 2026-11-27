@@ -8,7 +8,7 @@ import com.orbitdlc.client.ui.ModuleSettings;
 
 
 public final class FastLoad extends Module {
-    static final FastLoad INSTANCE = new FastLoad();
+    public static final FastLoad INSTANCE = new FastLoad();
 
     // Флаг для Mixin'а
     public static boolean skipLoadingOverlay = false;
@@ -32,11 +32,11 @@ public final class FastLoad extends Module {
         skipLoadingOverlay = false;
     }
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null) return;
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Fast Load", parent) {
             @Override
             protected void init() {

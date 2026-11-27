@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.authlib.GameProfile;
-import com.orbitdlc.client.LocalAccounts;
+import com.orbitdlc.client.ui.account.LocalAccounts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import org.spongepowered.asm.mixin.Mixin;

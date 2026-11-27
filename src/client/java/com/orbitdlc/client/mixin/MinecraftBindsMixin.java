@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.Macros;
-import com.orbitdlc.client.ModuleBinds;
+import com.orbitdlc.client.module.world.Macros;
+import com.orbitdlc.client.module.world.ModuleBinds;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

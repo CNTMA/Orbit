@@ -11,7 +11,7 @@ import com.orbitdlc.client.ui.ModuleSettings;
 
 
 public final class AutoTotem extends Module {
-    static final AutoTotem INSTANCE = new AutoTotem();
+    public static final AutoTotem INSTANCE = new AutoTotem();
 
     // Настройка задержки (в тиках) и внутренний таймер
     private int delaySetting = 2;
@@ -19,7 +19,7 @@ public final class AutoTotem extends Module {
 
     private AutoTotem() { super("auto_totem", Category.COMBAT); }
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled() || mc.player == null || mc.gameMode == null) return;
 
         // Если таймер тикает — ждём
@@ -70,7 +70,7 @@ public final class AutoTotem extends Module {
         delaySetting = s.has("delay") ? s.get("delay").getAsInt() : 2;
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("AutoTotem", parent) {
             @Override protected void init() {
                 slider("Delay", " t", 0, 0, 10, () -> delaySetting, v -> delaySetting = v);

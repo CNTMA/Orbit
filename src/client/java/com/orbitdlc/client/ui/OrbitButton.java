@@ -1,7 +1,7 @@
 package com.orbitdlc.client.ui;
 
-import asd.animation.Animation;
-import asd.animation.Easing;
+import brokke.cc.util.animation.Animation;
+import brokke.cc.util.animation.Easing;
 import brokke.cc.util.render.display.rounded.RoundedRectRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

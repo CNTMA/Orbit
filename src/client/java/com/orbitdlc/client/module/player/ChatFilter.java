@@ -131,7 +131,7 @@ public final class ChatFilter extends Module {
         return "Не даёт отправить сообщение в чат, если в нём есть стоп-слова.";
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Chat Filter", parent) {
             @Override
             protected void init() {

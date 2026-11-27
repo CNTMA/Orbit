@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.orbitdlc.client.ShaderSky;
+import com.orbitdlc.client.module.world.ShaderSky;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import com.mojang.blaze3d.pipeline.RenderTarget;

@@ -1,7 +1,7 @@
 package com.orbitdlc.client.ui.hud;
 
-import asd.animation.Animation;
-import asd.animation.Easing;
+import brokke.cc.util.animation.Animation;
+import brokke.cc.util.animation.Easing;
 import com.orbitdlc.OrbitDLC;
 import com.orbitdlc.client.media.MusicPlayer;
 import com.orbitdlc.client.ui.hud.HudActivity.Badge;

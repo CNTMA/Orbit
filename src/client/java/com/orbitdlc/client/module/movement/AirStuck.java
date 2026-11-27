@@ -36,7 +36,7 @@ public final class AirStuck extends Module {
     }
 
     /** Call from the same tick loop as Freecam.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -92,7 +92,7 @@ public final class AirStuck extends Module {
         limitSeconds = settings.has("limitSeconds") ? Math.clamp(settings.get("limitSeconds").getAsInt(), 0, 10) : 3;
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Air Stuck", parent) {
             @Override
             protected void init() {

@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.GlassBackdrop;
-import com.orbitdlc.client.MenuStyle;
+import com.orbitdlc.client.ui.GlassBackdrop;
+import com.orbitdlc.client.ui.MenuStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;

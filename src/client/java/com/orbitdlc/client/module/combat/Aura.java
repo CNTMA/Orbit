@@ -21,11 +21,10 @@ import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import com.orbitdlc.client.module.Category;
-import com.orbitdlc.client.module.Module;
-import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.ui.ModuleSettings;
+import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.social.OrbitFriends;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Optional;
@@ -33,7 +32,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 public final class Aura extends Module {
-    static final Aura INSTANCE = new Aura();
+    public static final Aura INSTANCE = new Aura();
 
     // === Настройки ===
     private String aimMode = "FanTime";
@@ -121,7 +120,7 @@ public final class Aura extends Module {
 
     private boolean jumpPressed;
 
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (jumpPressed) {
             // give the key back to the player: still down if he is holding space himself
             mc.options.keyJump.setDown(InputConstants.isKeyDown(InputConstants.KEY_SPACE));
@@ -251,8 +250,8 @@ public final class Aura extends Module {
         float currentPitchSpeed = pitchSpeed;
         if (!p.onGround()) currentPitchSpeed *= 1.3f;
 
-        if (aimMode.equals("Legit")) aim(targetYaw, targetPitch, yawSpeed * 0.9f, currentPitchSpeed * 0.9f, 0.2f);
-        else aim(targetYaw, targetPitch, yawSpeed, currentPitchSpeed, 0.3f);
+        if (aimMode.equals("Legit")) aim(targetYaw, targetPitch, yawSpeed * 0.9f, currentPitchSpeed * 0.9f, 0.3f);
+        else aim(targetYaw, targetPitch, yawSpeed, currentPitchSpeed, 0.5f);
         ticks[1] = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(
                 target.getZ() - p.getZ(), target.getX() - p.getX())) - 90.0);
     }
@@ -262,9 +261,15 @@ public final class Aura extends Module {
     private float aimYaw, aimPitch, aimYawMax, aimPitchMax, aimGain;
     private boolean aimActive;
     private long lastFrame;
+    private long aimTime;
+    private float aimYawRate, aimPitchRate; // how fast the aim point moves, degrees per tick
 
     /** Once per tick: only remembers where to look. The turning itself happens every frame in frame(). */
     private void aim(float yaw, float pitch, float yawMax, float pitchMax, float gain) {
+        // remember how fast the aim point itself moves, so a running target is followed without lag
+        aimYawRate = aimActive ? Mth.wrapDegrees(yaw - aimYaw) : 0f;
+        aimPitchRate = aimActive ? pitch - aimPitch : 0f;
+        aimTime = System.nanoTime();
         aimYaw = yaw;
         aimPitch = pitch;
         aimYawMax = yawMax;
@@ -280,19 +285,24 @@ public final class Aura extends Module {
         lastFrame = now;
         var p = Minecraft.getInstance().player;
         if (!isEnabled() || !aimActive || p == null || dt <= 0f) return;
-        float diffYaw = Mth.wrapDegrees(aimYaw - p.getYRot());
-        float diffPitch = aimPitch - p.getXRot();
-        yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt);
-        pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, aimGain, dt);
+        // the aim point was computed at the last tick: move it on by the time passed since then
+        float ahead = Mth.clamp((now - aimTime) / 50_000_000f, 0f, 1.5f);
+        float diffYaw = Mth.wrapDegrees(aimYaw + aimYawRate * ahead - p.getYRot());
+        float diffPitch = aimPitch + aimPitchRate * ahead - p.getXRot();
+        yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt, aimYawRate);
+        // while jumping / in the air the vertical aim is frozen: the height keeps changing and made a wave
+        if (p.onGround()) pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, aimGain, dt, aimPitchRate);
+        else pitchVel = 0f;
         p.setYRot(p.getYRot() + noOvershoot(yawVel * dt, diffYaw));
         p.setXRot(Mth.clamp(p.getXRot() + noOvershoot(pitchVel * dt, diffPitch), -90f, 90f));
     }
 
     /** Speed (degrees per tick) eases towards the wanted speed; same top speed as before, scaled by frame time. */
-    private static float smoothVel(float vel, float diff, float max, float gain, float dt) {
-        float want = Mth.clamp(diff * gain, -max, max);
-        float ease = 1f - (float) Math.pow(0.7, dt);
-        return vel + Mth.clamp((want - vel) * ease, -5f * dt, 5f * dt);
+    private static float smoothVel(float vel, float diff, float max, float gain, float dt, float rate) {
+        // rate is added so the camera keeps pace with a moving aim point instead of trailing behind it
+        float want = Mth.clamp(diff * gain + rate, -max, max);
+        float ease = 1f - (float) Math.pow(0.5, dt);
+        return vel + Mth.clamp((want - vel) * ease, -10f * dt, 10f * dt);
     }
 
     private static float noOvershoot(float step, float diff) {
@@ -433,18 +443,20 @@ public final class Aura extends Module {
 
     @Override public String description() { return "Automatically aims and attacks nearby targets."; }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Aura", parent) {
             @Override protected void init() {
                 int row = 0;
 
-                row = choicesAt(java.util.List.of("FanTime",  "Legit"),
+                row = choicesAt(java.util.List.of("FanTime", "FanTime FOV", "Legit"),
                         i -> switch (i) {
-                            case 0 -> aimMode.equals("FunTime");
+                            case 0 -> aimMode.equals("FanTime");
+                            case 1 -> aimMode.equals("FanTimeFOV");
                             default -> aimMode.equals("Legit");
                         },
                         i -> aimMode = switch (i) {
-                            case 0 -> "FunTime";
+                            case 0 -> "FanTime";
+                            case 1 -> "FanTimeFOV";
                             default -> "Legit";
                         }, row);
                 row += 4;

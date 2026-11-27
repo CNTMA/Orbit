@@ -31,7 +31,7 @@ public final class NoFall extends Module {
     }
 
     /** Call from the same tick loop as Freecam.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -50,7 +50,7 @@ public final class NoFall extends Module {
         }
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Sprint", parent) {
             @Override protected void init() {
                 // Настроек нет, но метод нужен для работы правого клика

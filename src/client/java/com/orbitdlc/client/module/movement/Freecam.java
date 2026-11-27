@@ -52,7 +52,7 @@ public final class Freecam extends Module {
     }
 
     /** Call from the same tick loop as AutoTool.tick(). */
-    void tick(Minecraft mc) {
+    public void tick(Minecraft mc) {
         if (!isEnabled()) {
             return;
         }
@@ -199,7 +199,7 @@ public final class Freecam extends Module {
         speed = settings.has("speed") ? Math.clamp(settings.get("speed").getAsInt(), 50, 500) : 150;
     }
 
-    ModuleSettings settings(ClickGui parent) {
+    public ModuleSettings settings(ClickGui parent) {
         return new ModuleSettings("Freecam", parent) {
             @Override
             protected void init() {
