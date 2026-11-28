@@ -9,12 +9,9 @@ import com.orbitdlc.client.module.misc.AspectRatio;
 import com.orbitdlc.client.module.misc.NoRender;
 import com.orbitdlc.client.module.misc.Optimization;
 import com.orbitdlc.client.module.misc.Theme;
-import com.orbitdlc.client.module.movement.JumpCircles;
-import com.orbitdlc.client.module.movement.Sprint;
+import com.orbitdlc.client.module.movement.*;
 import com.orbitdlc.client.module.visual.MaceSmash;
 import com.orbitdlc.client.module.visual.KillEffect;
-import com.orbitdlc.client.module.movement.MovementParticles;
-import com.orbitdlc.client.module.movement.Trail;
 import com.orbitdlc.client.module.player.ChinaHat;
 import com.orbitdlc.client.module.player.ShaderHand;
 import com.orbitdlc.client.module.player.Skin;
@@ -53,11 +50,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import com.orbitdlc.client.module.combat.Aura;
 import com.orbitdlc.client.module.combat.Aim;
 import com.orbitdlc.client.module.combat.TriggerBot;
-import com.orbitdlc.client.module.movement.AirStuck;
-import com.orbitdlc.client.module.movement.AutoTool;
-import com.orbitdlc.client.module.movement.Fly;
-import com.orbitdlc.client.module.movement.Freecam;
-import com.orbitdlc.client.module.movement.NoFall;
 import net.minecraft.client.Minecraft;
 import com.orbitdlc.client.module.player.AutoFish;
 import com.orbitdlc.client.module.player.AutoTotem;
@@ -212,5 +204,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(Fly.INSTANCE);
         modules.register(AirStuck.INSTANCE);
         modules.register(AutoFish.INSTANCE);
+        modules.register(NoPush.INSTANCE);
     }
 }

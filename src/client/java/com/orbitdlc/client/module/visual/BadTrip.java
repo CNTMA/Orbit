@@ -11,18 +11,26 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Pose;
 
+import org.lwjgl.BufferUtils;
+import org.lwjgl.openal.AL10;
+
 import java.awt.Color;
 import java.io.BufferedInputStream;
+import java.nio.ByteBuffer;
+import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.FloatControl;
 
 public final class BadTrip extends Module {
     public static final BadTrip INSTANCE = new BadTrip();
     private static final double BEAT_SECONDS = 0.52;
-    private Clip music;
+    /** Decoded 16-bit PCM, ready to be handed to OpenAL on the game thread. */
+    private record Pcm(byte[] data, int channels, int rate) {}
+
     private long started;
     private long playbackRequest;
+    private Pcm pending;
+    private int source;
+    private int buffer;
 
     private BadTrip() { super("bad_trip", Category.VISUALS); }
 
@@ -37,42 +45,85 @@ public final class BadTrip extends Module {
             stop();
             return;
         }
-        if (started != 0) return;
-        started = System.nanoTime();
-        long request = nextPlaybackRequest();
-        Thread.ofVirtual().start(() -> openMusic(request));
+        if (started == 0) {
+            started = System.nanoTime();
+            long request = nextPlaybackRequest();
+            Thread.ofVirtual().start(() -> decodeMusic(request));
+        }
+        Pcm ready = takePending();
+        if (ready != null) play(ready);
     }
 
     private synchronized long nextPlaybackRequest() { return ++playbackRequest; }
 
-    private void openMusic(long request) {
-        Clip clip = null;
+    private synchronized Pcm takePending() {
+        Pcm ready = pending;
+        pending = null;
+        return ready;
+    }
+
+    /**
+     * Only decodes the wav into plain PCM (javax.sound decoding needs no sound device, so it works
+     * the same on Linux and Windows). The sound itself is played through Minecraft's own OpenAL.
+     */
+    private void decodeMusic(long request) {
         try (var resource = BadTrip.class.getResourceAsStream("/assets/orbitdlc/sounds/bad_trip/loop.wav")) {
             if (resource == null) throw new java.io.FileNotFoundException("BadTrip loop.wav");
-            try (var audio = AudioSystem.getAudioInputStream(new BufferedInputStream(resource))) {
-                clip = AudioSystem.getClip();
-                clip.open(audio);
+            try (var raw = AudioSystem.getAudioInputStream(new BufferedInputStream(resource))) {
+                var base = raw.getFormat();
+                if (base.getChannels() < 1 || base.getChannels() > 2) {
+                    throw new IllegalArgumentException("BadTrip needs a mono or stereo wav");
+                }
+                var pcm = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, base.getSampleRate(), 16,
+                        base.getChannels(), base.getChannels() * 2, base.getSampleRate(), false);
+                try (var decoded = AudioSystem.getAudioInputStream(pcm, raw)) {
+                    var data = new Pcm(decoded.readAllBytes(), base.getChannels(), Math.round(base.getSampleRate()));
+                    synchronized (this) {
+                        if (request == playbackRequest) pending = data;
+                    }
+                }
             }
-            if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
-                var gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-                gain.setValue(Math.clamp(-6f, gain.getMinimum(), gain.getMaximum()));
-            }
-            startMusic(request, clip);
-            clip = null;
         } catch (Exception error) {
-            OrbitDLC.LOGGER.warn("BadTrip audio could not play", error);
-        } finally {
-            if (clip != null) clip.close();
+            OrbitDLC.LOGGER.warn("BadTrip audio could not be decoded", error);
         }
     }
 
-    private synchronized void startMusic(long request, Clip clip) {
-        if (request != playbackRequest) {
-            clip.close();
-            return;
+    /** Game thread only: the OpenAL context belongs to it. */
+    private void play(Pcm pcm) {
+        try {
+            release();
+            ByteBuffer bytes = BufferUtils.createByteBuffer(pcm.data().length);
+            bytes.put(pcm.data()).flip();
+            buffer = AL10.alGenBuffers();
+            AL10.alBufferData(buffer, pcm.channels() == 1 ? AL10.AL_FORMAT_MONO16 : AL10.AL_FORMAT_STEREO16,
+                    bytes, pcm.rate());
+            source = AL10.alGenSources();
+            AL10.alSourcei(source, AL10.AL_BUFFER, buffer);
+            AL10.alSourcei(source, AL10.AL_LOOPING, AL10.AL_TRUE);
+            AL10.alSourcei(source, AL10.AL_SOURCE_RELATIVE, AL10.AL_TRUE); // plays at the listener, not in the world
+            AL10.alSourcef(source, AL10.AL_GAIN, 0.5f);
+            AL10.alSourcePlay(source);
+            int code = AL10.alGetError();
+            if (code != AL10.AL_NO_ERROR) throw new IllegalStateException("OpenAL error " + code);
+        } catch (RuntimeException error) {
+            OrbitDLC.LOGGER.warn("BadTrip audio could not play", error);
+            release();
         }
-        clip.loop(Clip.LOOP_CONTINUOUSLY);
-        music = clip;
+    }
+
+    private void release() {
+        try {
+            if (source != 0) {
+                AL10.alSourceStop(source);
+                AL10.alDeleteSources(source);
+            }
+            if (buffer != 0) AL10.alDeleteBuffers(buffer);
+        } catch (RuntimeException ignored) {
+            // no sound context any more (e.g. the game is closing)
+        } finally {
+            source = 0;
+            buffer = 0;
+        }
     }
 
     @Override protected void onDisable() { stop(); }
@@ -80,8 +131,8 @@ public final class BadTrip extends Module {
     public synchronized void stop() {
         if (started == 0) return;
         playbackRequest++;
-        if (music != null) music.close();
-        music = null;
+        pending = null;
+        release();
         started = 0;
     }
 

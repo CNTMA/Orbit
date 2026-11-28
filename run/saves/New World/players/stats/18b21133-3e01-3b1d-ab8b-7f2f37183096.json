@@ -1,24 +1,53 @@
 {
   "stats": {
+    "minecraft:custom": {
+      "minecraft:time_since_rest": 62,
+      "minecraft:walk_one_cm": 22931,
+      "minecraft:leave_game": 28,
+      "minecraft:mob_kills": 24,
+      "minecraft:walk_under_water_one_cm": 535,
+      "minecraft:damage_taken": 590,
+      "minecraft:damage_dealt": 57710,
+      "minecraft:play_time": 37226,
+      "minecraft:jump": 1252,
+      "minecraft:time_since_death": 33,
+      "minecraft:sprint_one_cm": 20534,
+      "minecraft:fall_one_cm": 500,
+      "minecraft:swim_one_cm": 85,
+      "minecraft:total_world_time": 41230,
+      "minecraft:fly_one_cm": 116241,
+      "minecraft:walk_on_water_one_cm": 116,
+      "minecraft:crouch_one_cm": 1552,
+      "minecraft:sneak_time": 279,
+      "minecraft:deaths": 2,
+      "minecraft:fish_caught": 2
+    },
     "minecraft:used": {
-      "minecraft:warden_spawn_egg": 9,
-      "minecraft:netherite_sword": 429,
+      "minecraft:warden_spawn_egg": 12,
+      "minecraft:netherite_sword": 514,
+      "minecraft:copper_sword": 106,
+      "minecraft:zombie_villager_spawn_egg": 2,
       "minecraft:fishing_rod": 14
     },
     "minecraft:killed": {
       "minecraft:zombie": 1,
       "minecraft:horse": 5,
       "minecraft:skeleton": 2,
-      "minecraft:warden": 7,
+      "minecraft:warden": 9,
       "minecraft:chicken": 1,
       "minecraft:creeper": 2,
       "minecraft:pig": 1,
       "minecraft:sheep": 2,
       "minecraft:cow": 1
     },
+    "minecraft:killed_by": {
+      "minecraft:zombie_villager": 1,
+      "minecraft:warden": 1
+    },
     "minecraft:picked_up": {
       "minecraft:porkchop": 6,
       "minecraft:salmon": 1,
+      "minecraft:string": 1,
       "minecraft:cod": 1,
       "minecraft:sculk_catalyst": 4,
       "minecraft:white_wool": 3,
@@ -27,23 +56,6 @@
       "minecraft:mutton": 8,
       "minecraft:leather": 2,
       "minecraft:arrow": 4
-    },
-    "minecraft:custom": {
-      "minecraft:time_since_rest": 25737,
-      "minecraft:walk_one_cm": 19152,
-      "minecraft:leave_game": 23,
-      "minecraft:mob_kills": 22,
-      "minecraft:walk_under_water_one_cm": 535,
-      "minecraft:damage_dealt": 43091,
-      "minecraft:play_time": 25737,
-      "minecraft:jump": 957,
-      "minecraft:time_since_death": 25737,
-      "minecraft:sprint_one_cm": 13167,
-      "minecraft:swim_one_cm": 85,
-      "minecraft:total_world_time": 29447,
-      "minecraft:fly_one_cm": 93301,
-      "minecraft:walk_on_water_one_cm": 116,
-      "minecraft:fish_caught": 2
     }
   },
   "DataVersion": 5023

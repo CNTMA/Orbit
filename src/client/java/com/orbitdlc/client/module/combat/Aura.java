@@ -31,6 +31,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+
 public final class Aura extends Module {
     public static final Aura INSTANCE = new Aura();
 
@@ -75,6 +76,7 @@ public final class Aura extends Module {
     private float currentPitchSpeed = 0f;
     private float currentSmoothFactor = 0.2f; // Стартуем сразу с 20% пути, а не с 1%
     private float currentPredictTicks = 0f;
+    private boolean sprintBlocked;
 
     private Aura() {
         super("aura", Category.COMBAT);
@@ -125,6 +127,12 @@ public final class Aura extends Module {
             // give the key back to the player: still down if he is holding space himself
             mc.options.keyJump.setDown(InputConstants.isKeyDown(InputConstants.KEY_SPACE));
             jumpPressed = false;
+        }
+
+        // в начале tick(), после блока jumpPressed:
+        if (sprintBlocked) {
+            mc.options.keySprint.setDown(InputConstants.isKeyDown(InputConstants.KEY_LCONTROL));
+            sprintBlocked = false;
         }
         var p = mc.player;
         if (!isEnabled() || p == null || mc.level == null) {
@@ -191,6 +199,14 @@ public final class Aura extends Module {
             ticks[9] = (int) random(9f, 13f);
             if (ticks[2] == -1f) ticks[4] = (int) random(30f, 35f);
             ticks[2] += 1f;
+
+            // в блоке «4. Атака»:
+            if (p.isSprinting()) {
+                p.setSprinting(false);
+                mc.options.keySprint.setDown(false); // не даёт клиенту снова включить спринт до удара
+                sprintBlocked = true;
+                return;
+            }
         }
 
         hitAge++;
@@ -204,6 +220,7 @@ public final class Aura extends Module {
 
         double reach = Math.min(attackRange, 3.0) - 0.05;
         if (!AuraUtil.withinReach(target, reach)) return false;
+        if (!AuraUtil.aimsAt(p.getEyePosition(), p.getYRot(), p.getXRot(), reach + 1.0, target, true)) return false;
 
         if (noContainerOpen && mc.gui.screen() != null
                 && !(mc.gui.screen() instanceof ClickGui)
@@ -291,8 +308,13 @@ public final class Aura extends Module {
         float diffPitch = aimPitch + aimPitchRate * ahead - p.getXRot();
         yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt, aimYawRate);
         // while jumping / in the air the vertical aim is frozen: the height keeps changing and made a wave
-        if (p.onGround()) pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, aimGain, dt, aimPitchRate);
-        else pitchVel = 0f;
+        // In the air the crosshair only moves if it has left the target's hitbox: no wave, but it still hits.
+        boolean airborne = !p.onGround();
+        boolean onTarget = airborne && target != null
+                && AuraUtil.aimsAt(p.getEyePosition(), p.getYRot(), p.getXRot(), 4.0, target, true);
+        if (onTarget) pitchVel = 0f;
+        else pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, airborne ? aimGain * 0.6f : aimGain, dt,
+                airborne ? 0f : aimPitchRate);
         p.setYRot(p.getYRot() + noOvershoot(yawVel * dt, diffYaw));
         p.setXRot(Mth.clamp(p.getXRot() + noOvershoot(pitchVel * dt, diffPitch), -90f, 90f));
     }

@@ -309,7 +309,7 @@ public final class ClickGui extends Screen {
         return switch (module.id()) {
             case "mace_swap", "mace_helper", "mace_smash", "kill_effect", "hitboxes", "target_esp", "target_hud_3d", "aura", "aim", "bot" -> Column.COMBAT;
             case "trail", "elytra_swap", "quick_rocket", "jump_circles", "jump_particles", "landing_particles", "particle_trails",
-                 "steady_view", "stuck", "tool", "fly", "cam", "fall" -> Column.MOVEMENT;
+                 "steady_view", "stuck", "tool", "fly", "cam", "fall", "push" -> Column.MOVEMENT;
             case "skin", "nametags", "viewmodel", "swing_animations", "shader_hand", "chinahat", "click_pearl", "held_durability", "fish",
                  "totem", "filter", "lags", "load" -> Column.PLAYER;
             case "ambience", "shadersky", "realistic_sky", "nebula", "clouds", "snow", "block_overlay", "custom_fog", "world_lyrics", "no_clouds" -> Column.WORLD;
@@ -331,6 +331,7 @@ public final class ClickGui extends Screen {
             case ShaderSky sky -> sky.settings(this);
             case RealisticSky sky -> sky.settings(this);
             case Nebula nebula -> nebula.settings(this);
+            case NoPush push -> push.settings(this);
             case Aura aura -> aura.settings(this);
             case Aim aim -> aim.settings(this);
             case AirStuck stuck -> stuck.settings(this);
@@ -556,6 +557,7 @@ public final class ClickGui extends Screen {
             case "lags" -> "FakeLags";
             case "load" -> "FastLoad";
             case "person" -> "Third Person";
+            case "push" -> "NoPush";
             default -> java.util.Arrays.stream(module.id().split("_"))
                     .map(word -> switch (word) {
                         case "esp", "gui", "hud", "fps", "fov" -> word.toUpperCase(Locale.ROOT);

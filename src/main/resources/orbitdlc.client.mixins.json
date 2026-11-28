@@ -55,7 +55,8 @@
     "cosmetics.CSKnivesHeldItemMixin",
     "cosmetics.SwordCosmeticsMixin", "KeyboardInputMixin",
     "EntityTurnMixin", "EntityViewMixin", "MinecraftAccessor", "FastLoadMixin", "ChatFilterMixin", "MinecraftBindsMixin",
-    "BindsChatMixin", "AutoFishMixin"
+    "BindsChatMixin", "AutoFishMixin",
+    "NoPushMixin"
   ],
   "injectors": {
     "defaultRequire": 1

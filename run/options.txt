@@ -52,7 +52,7 @@ invertYMouse:false
 realmsNotifications:true
 showSubtitles:false
 directionalAudio:false
-bobView:true
+bobView:false
 toggleCrouch:false
 toggleSprint:false
 toggleAttack:false
@@ -66,9 +66,9 @@ damageTiltStrength:0.0
 highContrast:false
 highContrastBlockOutline:false
 narratorHotkey:true
-resourcePacks:[]
+resourcePacks:["vanilla"]
 incompatibleResourcePacks:[]
-lastServer:mc.mineblaze.net
+lastServer:mc.mineblaze
 lang:en_us
 chatVisibility:0
 chatOpacity:1.0

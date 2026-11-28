@@ -47,7 +47,7 @@
       "enabled": true
     },
     "world_saturation": {
-      "enabled": false
+      "enabled": true
     },
     "world_lyrics": {
       "layoutVersion": 1,
@@ -96,7 +96,7 @@
       "amount": 5,
       "distance": 12,
       "color": "ORIGINAL",
-      "enabled": false
+      "enabled": true
     },
     "target_esp": {
       "color": "ICE",
@@ -175,10 +175,10 @@
       "enabled": true
     },
     "shadersky": {
-      "preset": "SUNSET",
+      "preset": "CAUSTIC",
       "speed": 1.0,
       "color": "ORIGINAL",
-      "enabled": false
+      "enabled": true
     },
     "snow": {
       "frost": true,
@@ -209,7 +209,7 @@
       "snow": 68,
       "snowSize": 100,
       "wind": 42,
-      "enabled": false
+      "enabled": true
     },
     "nebula": {
       "brightness": 105,
@@ -224,10 +224,10 @@
       "heading": 0,
       "nightOnly": true,
       "weatherDimming": true,
-      "color0": 3801003,
-      "color1": 3582969,
-      "color2": 13459960,
-      "enabled": false
+      "color0": 7405543,
+      "color1": 6657279,
+      "color2": 10992895,
+      "enabled": true
     },
     "clouds": {
       "height": 163,
@@ -236,21 +236,21 @@
       "density": 70,
       "wind": 40,
       "quality": "HIGH",
-      "enabled": false
+      "enabled": true
     },
     "shader_hand": {
-      "color": "ORIGINAL",
+      "color": "ROSE",
       "height": 100,
       "bloom": 50,
       "smoke": true,
-      "enabled": true
+      "enabled": false
     },
     "shadercrystal": {
-      "enabled": false
+      "enabled": true
     },
     "block_overlay": {
       "shader": "GLASS",
-      "enabled": false
+      "enabled": true
     },
     "chinahat": {
       "enabled": true
@@ -261,18 +261,18 @@
     },
     "beautiful": {
       "strength": 150,
-      "enabled": false
+      "enabled": true
     },
     "bloom": {
       "intensity": 30,
-      "enabled": false
+      "enabled": true
     },
     "bad_trip": {
       "enabled": false
     },
     "motion_blur": {
       "strength": 100,
-      "enabled": false
+      "enabled": true
     },
     "trail": {
       "length": 1500,
@@ -291,12 +291,12 @@
       "SLOT": true,
       "EFFECTS": true,
       "TARGET": true,
-      "enabled": false
+      "enabled": true
     },
     "custom_fog": {
       "density": 25,
       "color": "ICE",
-      "enabled": false
+      "enabled": true
     },
     "no_render": {
       "FIRE": true,
@@ -324,7 +324,7 @@
         "roll": -53
       },
       "left": {},
-      "enabled": true
+      "enabled": false
     },
     "cs_knives": {
       "knife": "butterfly",
@@ -332,7 +332,7 @@
       "offhand": false,
       "thirdPerson": true,
       "size": 100,
-      "enabled": false
+      "enabled": true
     },
     "swing_animations": {
       "mode": 5,
@@ -388,18 +388,18 @@
       "enabled": true
     },
     "aura": {
-      "aimMode": "FunTime",
-      "targetNoArmor": true,
+      "aimMode": "FanTime",
+      "targetNoArmor": false,
       "targetHostiles": true,
       "targetAnimals": false,
       "targetFriends": false,
-      "targetPlayers": true,
-      "attackRange": 6.0,
-      "extraRange": 3.0,
+      "targetPlayers": false,
+      "attackRange": 4.5,
+      "extraRange": 1.5,
       "onlyCrit": false,
       "adaptiveHit": true,
-      "noItemInUse": true,
-      "noContainerOpen": true,
+      "noItemInUse": false,
+      "noContainerOpen": false,
       "noWallCheck": true,
       "shieldBreak": true,
       "smartSprint": true,
@@ -407,7 +407,7 @@
       "moveCorrection": "Focus",
       "antiGrim": true,
       "autoJump": false,
-      "enabled": true
+      "enabled": false
     },
     "auto_totem": {
       "delay": 2,
@@ -1400,38 +1400,43 @@
       "recast": true,
       "enabled": false
     },
+    "no_push": {
+      "horizontal": 0,
+      "vertical": 0,
+      "enabled": true
+    },
     "no_clouds": {
       "enabled": false
     },
     "no_entity_shadows": {
-      "enabled": false
+      "enabled": true
     },
     "no_lightning_flash": {
-      "enabled": false
+      "enabled": true
     },
     "no_enchant_glint": {
-      "enabled": false
+      "enabled": true
     },
     "steady_fov": {
-      "enabled": false
+      "enabled": true
     },
     "reduce_darkness": {
-      "enabled": false
+      "enabled": true
     },
     "reduce_screen_distortion": {
-      "enabled": false
+      "enabled": true
     },
     "fullbright": {
-      "enabled": false
+      "enabled": true
     },
     "no_vignette": {
-      "enabled": false
+      "enabled": true
     },
     "no_damage_tilt": {
-      "enabled": false
+      "enabled": true
     },
     "steady_view": {
-      "enabled": false
+      "enabled": true
     }
   },
   "hudPositions": {
