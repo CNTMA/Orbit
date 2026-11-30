@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.orbitdlc.client.ShaderCrystal;
+import com.orbitdlc.client.module.visual.ShaderCrystal;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EndCrystalRenderer;

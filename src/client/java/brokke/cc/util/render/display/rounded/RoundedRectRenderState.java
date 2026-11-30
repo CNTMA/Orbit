@@ -13,7 +13,6 @@
  */
 package brokke.cc.util.render.display.rounded;
 
-import brokke.cc.util.render.display.rounded.RoundedRectPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -60,12 +59,17 @@ implements GuiElementRenderState {
 
     public static void submit(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                               int x, int y, int width, int height, int radius, int color) {
+        submit(graphics, x, y, width, height, radius, color, color);
+    }
+
+    public static void submit(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                              int x, int y, int width, int height, int radius, int topColor, int bottomColor) {
         if (width <= 0 || height <= 0 || !hasDrawableScissor(graphics)) return;
         int packedRadius = Math.min(255, Math.min(radius * 2, Math.min(width, height)));
         int corners = packedRadius | packedRadius << 8;
         graphics.guiRenderState.addGuiElement(new RoundedRectRenderState(
                 new Matrix3x2f(graphics.pose()), x, y, width, height, corners, corners,
-                color, color, color, color, graphics.scissorStack.peek()));
+                topColor, topColor, bottomColor, bottomColor, graphics.scissorStack.peek()));
     }
 
     public static boolean hasDrawableScissor(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {

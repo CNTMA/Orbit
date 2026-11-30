@@ -1,6 +1,6 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.Ambience;
+import com.orbitdlc.client.module.world.Ambience;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;

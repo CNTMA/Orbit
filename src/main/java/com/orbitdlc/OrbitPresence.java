@@ -23,8 +23,10 @@ public record OrbitPresence(List<UUID> players) implements CustomPacketPayload {
     @Override
     public Type<OrbitPresence> type() { return TYPE; }
 
+    public static final int SHARED_COSMETIC_LIMIT = 5;
+    public static final int SHARED_COSMETIC_ID_LENGTH = 96;
     private static final StreamCodec<RegistryFriendlyByteBuf, List<String>> ITEMS =
-            ByteBufCodecs.stringUtf8(96).apply(ByteBufCodecs.list(5)).cast();
+            ByteBufCodecs.stringUtf8(SHARED_COSMETIC_ID_LENGTH).apply(ByteBufCodecs.list(SHARED_COSMETIC_LIMIT)).cast();
     private static final Map<ServerPlayer, List<String>> EQUIPMENT = new WeakHashMap<>();
 
     public record Wear(List<String> items) implements CustomPacketPayload {

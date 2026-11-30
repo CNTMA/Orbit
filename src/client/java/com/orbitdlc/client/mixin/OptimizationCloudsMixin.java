@@ -1,6 +1,6 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.Optimization;
+import com.orbitdlc.client.module.misc.Optimization;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Options;
 import org.spongepowered.asm.mixin.Mixin;

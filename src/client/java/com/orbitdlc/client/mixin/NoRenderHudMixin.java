@@ -1,6 +1,6 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.NoRender;
+import com.orbitdlc.client.module.misc.NoRender;
 import net.minecraft.client.gui.Hud;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

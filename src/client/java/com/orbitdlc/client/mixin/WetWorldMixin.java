@@ -1,13 +1,13 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.WetReflections;
-import com.orbitdlc.client.Beautiful;
-import com.orbitdlc.client.BlockOverlay;
-import com.orbitdlc.client.Bloom;
-import com.orbitdlc.client.MotionBlur;
-import com.orbitdlc.client.Trail;
-import com.orbitdlc.client.ShaderCrystal;
-import com.orbitdlc.client.CustomFog;
+import com.orbitdlc.client.module.visual.WetReflections;
+import com.orbitdlc.client.module.visual.Beautiful;
+import com.orbitdlc.client.module.world.BlockOverlay;
+import com.orbitdlc.client.module.visual.Bloom;
+import com.orbitdlc.client.module.visual.MotionBlur;
+import com.orbitdlc.client.module.movement.Trail;
+import com.orbitdlc.client.module.visual.ShaderCrystal;
+import com.orbitdlc.client.module.world.CustomFog;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

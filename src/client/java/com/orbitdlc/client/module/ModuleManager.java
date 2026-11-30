@@ -8,9 +8,8 @@ import com.orbitdlc.client.module.Category;
 import com.orbitdlc.client.module.Module;
 
 public final class ModuleManager {
-    private static ModuleManager current;
-
     private final Map<String, Module> modules = new LinkedHashMap<>();
+    private static ModuleManager current;
 
     public ModuleManager() {
         current = this;
@@ -20,7 +19,6 @@ public final class ModuleManager {
     public static ModuleManager current() {
         return current;
     }
-
     public void register(Module module) {
         Objects.requireNonNull(module);
         if (modules.putIfAbsent(module.id(), module) != null) {

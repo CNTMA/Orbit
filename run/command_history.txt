@@ -8,3 +8,6 @@
 /kill all
 /kill @e
 /summon minecraft:zombie ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,attributes:[{id:"minecraft:max_health",base:1024}],Health:1024f}
+/login sigma123
+/gamemode creative
+/gamemode survival

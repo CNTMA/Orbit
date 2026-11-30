@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.orbitdlc.client.ShaderHand;
+import com.orbitdlc.client.module.player.ShaderHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.OptionsRenderState;

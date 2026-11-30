@@ -2,7 +2,7 @@ package com.orbitdlc.client.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.orbitdlc.client.Viewmodel;
+import com.orbitdlc.client.module.player.Viewmodel;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;

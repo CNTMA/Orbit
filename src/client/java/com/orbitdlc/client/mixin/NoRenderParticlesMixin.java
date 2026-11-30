@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
-import com.orbitdlc.client.NoRender;
-import com.orbitdlc.client.Optimization;
+import com.orbitdlc.client.module.misc.NoRender;
+import com.orbitdlc.client.module.misc.Optimization;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.core.particles.ParticleOptions;

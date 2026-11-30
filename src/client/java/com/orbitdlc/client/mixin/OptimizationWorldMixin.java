@@ -1,7 +1,7 @@
 package com.orbitdlc.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.orbitdlc.client.Optimization;
+import com.orbitdlc.client.module.misc.Optimization;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import net.minecraft.client.renderer.LevelRenderer;

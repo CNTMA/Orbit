@@ -1,14 +1,55 @@
 package com.orbitdlc.client;
 
+import com.orbitdlc.client.config.OrbitProfiles;
+import com.orbitdlc.client.cosmetics.CSKnives;
+import com.orbitdlc.client.discord.DiscordRPC;
 import com.orbitdlc.client.module.ModuleManager;
-import com.orbitdlc.client.module.MovementParticles;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.core.particles.ParticleTypes;
+import com.orbitdlc.client.module.misc.Animations;
+import com.orbitdlc.client.module.misc.AspectRatio;
+import com.orbitdlc.client.module.misc.NoRender;
+import com.orbitdlc.client.module.misc.Optimization;
+import com.orbitdlc.client.module.misc.Theme;
+import com.orbitdlc.client.module.movement.*;
+import com.orbitdlc.client.module.visual.MaceSmash;
+import com.orbitdlc.client.module.visual.KillEffect;
+import com.orbitdlc.client.module.player.ChinaHat;
+import com.orbitdlc.client.module.player.ShaderHand;
+import com.orbitdlc.client.module.player.Skin;
+import com.orbitdlc.client.module.player.SwingAnimations;
+import com.orbitdlc.client.module.player.Viewmodel;
+import com.orbitdlc.client.module.utility.UtilityModules;
+import com.orbitdlc.client.module.visual.BadTrip;
+import com.orbitdlc.client.module.visual.Beautiful;
+import com.orbitdlc.client.module.visual.Bloom;
+import com.orbitdlc.client.module.visual.ExtraVisuals;
+import com.orbitdlc.client.module.visual.MotionBlur;
+import com.orbitdlc.client.module.visual.ShaderCrystal;
+import com.orbitdlc.client.module.visual.VisualModules;
+import com.orbitdlc.client.module.world.*;
+import com.orbitdlc.client.module.world.lyrics.WorldLyrics;
+import com.orbitdlc.client.social.OrbitBadges;
+import com.orbitdlc.client.social.OrbitFriends;
+import com.orbitdlc.client.ui.ClickGui;
+import com.orbitdlc.client.ui.ClickGuiShortcut;
+import com.orbitdlc.client.ui.GlassBackdrop;
+import com.orbitdlc.client.ui.MainMenu;
+import com.orbitdlc.client.ui.account.LocalAccounts;
+import com.orbitdlc.client.ui.hud.GuiHud;
+import com.orbitdlc.client.ui.hud.HudDrag;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import com.orbitdlc.client.discord.DiscordRPC;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import com.orbitdlc.client.module.combat.Aura;
+import com.orbitdlc.client.module.combat.Aim;
+import com.orbitdlc.client.module.combat.TriggerBot;
 import net.minecraft.client.Minecraft;
-
+import com.orbitdlc.client.module.player.AutoFish;
+import com.orbitdlc.client.module.player.AutoTotem;
+import com.orbitdlc.client.module.player.ChatFilter;
+import com.orbitdlc.client.module.player.FakeLags;
+import com.orbitdlc.client.module.player.FastLoad;
+import com.orbitdlc.client.module.visual.ThirdPerson;
 
 public final class OrbitDLCClient implements ClientModInitializer {
     private final ModuleManager modules = new ModuleManager();
@@ -17,14 +58,33 @@ public final class OrbitDLCClient implements ClientModInitializer {
     public void onInitializeClient() {
         DiscordRPC.init();
         GlassBackdrop.init();
+        modules.register(KillEffect.INSTANCE);
+        ClientTickEvents.END_CLIENT_TICK.register(KillEffect.INSTANCE::tick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> KillEffect.INSTANCE.close());
+        modules.register(MaceSmash.INSTANCE);
+        MaceSmash.INSTANCE.register();
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MaceSmash.INSTANCE.close());
+        modules.register(Sprint.INSTANCE);
         modules.register(JumpCircles.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(JumpCircles.INSTANCE::tick);
         VisualModules.registerShader(modules);
+        modules.register(WorldLyrics.INSTANCE);
+        WorldLyrics.INSTANCE.register();
+        ClientTickEvents.END_CLIENT_TICK.register(WorldLyrics.INSTANCE::tick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> WorldLyrics.INSTANCE.stop());
         ExtraVisuals.register(modules);
         UtilityModules.register(modules);
         modules.register(Ambience.INSTANCE);
         ShaderSky.init();
         modules.register(ShaderSky.INSTANCE);
+        modules.register(Snow.INSTANCE);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Snow.INSTANCE.close());
+        modules.register(RealisticSky.INSTANCE);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> RealisticSky.INSTANCE.close());
+        modules.register(Nebula.INSTANCE);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Nebula.INSTANCE.close());
+        modules.register(Clouds.INSTANCE);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Clouds.INSTANCE.close());
         modules.register(ShaderHand.INSTANCE);
         modules.register(ShaderCrystal.INSTANCE);
         modules.register(BlockOverlay.INSTANCE);
@@ -48,6 +108,9 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(CustomFog.INSTANCE);
         modules.register(NoRender.INSTANCE);
         modules.register(Viewmodel.INSTANCE);
+        modules.register(CSKnives.INSTANCE);
+        CSKnives.INSTANCE.register();
+        ClientTickEvents.END_CLIENT_TICK.register(CSKnives.INSTANCE::tick);
         modules.register(SwingAnimations.INSTANCE);
         modules.register(Optimization.INSTANCE);
         modules.register(AspectRatio.INSTANCE);
@@ -59,7 +122,7 @@ public final class OrbitDLCClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ShaderSky.INSTANCE.close());
         var openGui = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(
                 new net.minecraft.client.KeyMapping("key.orbitdlc.gui", com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT, net.minecraft.client.KeyMapping.Category.MISC));
-        var guiHud = new GuiHud(openGui);
+        var guiHud = new GuiHud();
         modules.register(guiHud);
         guiHud.registerHud();
         HudDrag.register(guiHud);
@@ -80,7 +143,7 @@ public final class OrbitDLCClient implements ClientModInitializer {
             }
         });
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
-            LocalAccounts.load();
+            LocalAccounts.load(client.getUser());
             var options = client.options;
             VisualModules.registerOptions(modules, options);
             modules.register(new com.orbitdlc.client.module.OptionModule<>("fullbright", com.orbitdlc.client.module.Category.VISUALS, "Maximum vanilla brightness", options.gamma(), 1.0));
@@ -97,14 +160,13 @@ public final class OrbitDLCClient implements ClientModInitializer {
         );
         particleModules.forEach(modules::register);
         ClientTickEvents.END_CLIENT_TICK.register(client -> particleModules.forEach(module -> module.tick(client)));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> particleModules.forEach(module -> module.tick(client)));
         modules.register(Aura.INSTANCE);
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             Aura.INSTANCE.tick(client);
         });
         modules.register(AutoTotem.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(AutoTotem.INSTANCE::tick);
-        modules.register(Sprint.INSTANCE);
-        ClientTickEvents.END_CLIENT_TICK.register(Sprint.INSTANCE::tick);
         modules.register(ThirdPerson.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(ThirdPerson.INSTANCE::tick);
         modules.register(TriggerBot.INSTANCE);
@@ -120,7 +182,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
             Fly.INSTANCE.tick(mc);
             AirStuck.INSTANCE.tick(mc);
             AutoFish.INSTANCE.tick(mc);
-
         });
         modules.register(FastLoad.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(FastLoad.INSTANCE::tick);
@@ -133,5 +194,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(Fly.INSTANCE);
         modules.register(AirStuck.INSTANCE);
         modules.register(AutoFish.INSTANCE);
+        modules.register(NoPush.INSTANCE);
     }
 }
