@@ -37,6 +37,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -88,6 +89,7 @@ public final class ClickGui extends Screen {
     private EditBox search;
     private String query = "";
     private boolean closing;
+    private boolean browserOpen, browserFocused;
     private int panelWidth, panelHeight, sidebarWidth, left, top, bodyX, bodyY, bodyWidth, bodyHeight;
     private int renderHeadingY, clientHeadingY;
     private float menuScale, menuOriginX, menuOriginY;
@@ -171,7 +173,7 @@ public final class ClickGui extends Screen {
                 y += 12;
             }
             addRenderableWidget(new NavigationButton(entry.label, entry.icon, y, navHeight,
-                    () -> select(entry, null), () -> library == null && category == entry));
+                    () -> select(entry, null), () -> library == null && !browserOpen && category == entry));
             y += navHeight;
         }
         y += 7;
@@ -182,12 +184,17 @@ public final class ClickGui extends Screen {
                     () -> select(category, tab), () -> library == tab));
             y += navHeight;
         }
+        addRenderableWidget(new NavigationButton("Browser", "G", y, navHeight,
+                this::openBrowser, () -> browserOpen));
+        y += navHeight;
         addRenderableWidget(new NavigationButton(Column.OTHER.label, Column.OTHER.icon, y, navHeight,
-                () -> select(Column.OTHER, null), () -> library == null && category == Column.OTHER));
+                () -> select(Column.OTHER, null), () -> library == null && !browserOpen && category == Column.OTHER));
 
         search = null;
         if (library != null) {
             libraries.get(library).layout(font, bodyX, bodyY, bodyWidth, bodyHeight);
+        } else if (browserOpen) {
+            BrowserView.INSTANCE.layout(font, bodyX, bodyY, bodyWidth, bodyHeight, widget -> addRenderableWidget(widget));
         } else {
             int w = Math.min(110, bodyWidth / 2);
             search = new OrbitInput(font, bodyX + bodyWidth - w, top + 9, w, 17, "Search…");
@@ -207,13 +214,28 @@ public final class ClickGui extends Screen {
     private ColumnPanel current() { return columns[category.ordinal()]; }
 
     private void select(Column next, OrbitLibrary.Tab tab) {
-        if (next == category && tab == library && query.isEmpty()) return;
+        if (!browserOpen && next == category && tab == library && query.isEmpty()) return;
         pendingBind = null;
+        browserOpen = false;
+        browserFocused = false;
+        BrowserView.INSTANCE.setVisible(false);
         if (!query.isEmpty()) current().resetScroll();
         query = "";
         category = next;
         library = tab;
         if (tab != null) libraries.computeIfAbsent(tab, key -> new OrbitLibrary(this, modules, key));
+        animatePage();
+        refreshTab();
+    }
+
+    private void openBrowser() {
+        if (browserOpen) return;
+        pendingBind = null;
+        query = "";
+        library = null;
+        browserOpen = true;
+        browserFocused = false;
+        BrowserView.INSTANCE.setVisible(true);
         animatePage();
         refreshTab();
     }
@@ -587,7 +609,9 @@ public final class ClickGui extends Screen {
                 try {
                     graphics.pose().translate(0, pageOffset());
                     int bodyMouseY = (int) Math.floor(contentMouseY(mx, my));
-                    if (library == null) {
+                    if (browserOpen) {
+                        BrowserView.INSTANCE.render(graphics, mx, bodyMouseY);
+                    } else if (library == null) {
                         drawColumn(graphics, current(), mx, bodyMouseY, delta);
                     } else {
                         libraries.get(library).render(graphics, mx, bodyMouseY, delta);
@@ -644,16 +668,16 @@ public final class ClickGui extends Screen {
         drawText(graphics, "Render", left + 8, renderHeadingY, sidebarWidth - 16, 0xFF878787);
         drawText(graphics, "Client", left + 8, clientHeadingY, sidebarWidth - 16, 0xFF878787);
 
-        String page = library != null ? library.label : query.isBlank() ? category.label : "Search results";
+        String page = browserOpen ? "Browser" : library != null ? library.label : query.isBlank() ? category.label : "Search results";
         var title = Component.literal(page).setStyle(heading);
         int titleX = bodyX + 14;
         int titleWidth = (search == null ? bodyX + bodyWidth : search.getX()) - titleX - 4;
         var clipped = font.substrByWidth(title, Math.max(0, titleWidth));
-        drawIcon(graphics, library != null ? tabIcon(library) : query.isBlank() ? category.icon : "G",
+        drawIcon(graphics, browserOpen ? "G" : library != null ? tabIcon(library) : query.isBlank() ? category.icon : "G",
                 bodyX + 5, top + 16, OrbitTheme.accent());
         graphics.text(font, Component.literal(clipped.getString()).setStyle(heading),
                 titleX, top + 10, OrbitTheme.foreground(), false);
-        if (library == null && query.isBlank()) {
+        if (library == null && !browserOpen && query.isBlank()) {
             String subtitle = switch (category) {
                 case COMBAT -> "Attack and defense modules";
                 case MOVEMENT -> "Movement and traversal";
@@ -712,8 +736,9 @@ public final class ClickGui extends Screen {
     @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         x = menuX(x);
         y = contentMouseY(x, menuY(y));
+        if (browserOpen && BrowserView.INSTANCE.scroll(x, y, vertical)) return true;
         if (library != null && libraries.get(library).scroll(x, y, vertical)) return true;
-        if (library == null && x >= bodyX && x < bodyX + bodyWidth && y >= bodyY && y < bodyY + bodyHeight && vertical != 0) {
+        if (library == null && !browserOpen && x >= bodyX && x < bodyX + bodyWidth && y >= bodyY && y < bodyY + bodyHeight && vertical != 0) {
             var panel = current();
             int step = (int) Math.round(Math.clamp(vertical, -6, 6) * (ROW + GAP));
             panel.scroll = Math.clamp(panel.scroll - step, 0, panel.maxScroll);
@@ -728,16 +753,42 @@ public final class ClickGui extends Screen {
             return true;
         }
         if (closing) return false;
+        if (browserOpen) {
+            double bx = menuX(event.x()), by = menuY(event.y());
+            if (BrowserView.INSTANCE.contains(bx, by)) {
+                browserFocused = true;
+                BrowserView.INSTANCE.blurAddress();
+                return BrowserView.INSTANCE.button(true, bx, by, event.button());
+            }
+            if (BrowserView.INSTANCE.addressHit(bx, by)) {
+                browserFocused = false;
+                BrowserView.INSTANCE.focusAddress();
+                return true;
+            }
+            browserFocused = false;
+            BrowserView.INSTANCE.blurAddress();
+        }
         if (super.mouseClicked(menuEvent(event), doubleClick)) return true;
-        return library == null && event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        return library == null && !browserOpen && event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && HudDrag.startDrag(hud, event.x(), event.y());
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
+        if (browserOpen && browserFocused
+                && BrowserView.INSTANCE.button(false, menuX(event.x()), menuY(event.y()), event.button())) return true;
         return (event.button() == InputConstants.MOUSE_BUTTON_LEFT && HudDrag.finishDrag()) || super.mouseReleased(menuEvent(event));
     }
 
+    @Override public void mouseMoved(double x, double y) {
+        if (browserOpen) BrowserView.INSTANCE.move(menuX(x), menuY(y), false);
+        super.mouseMoved(x, y);
+    }
+
     @Override public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (browserOpen && browserFocused) {
+            BrowserView.INSTANCE.move(menuX(event.x()), menuY(event.y()), true);
+            return true;
+        }
         float scale = effectiveScale();
         return super.mouseDragged(menuEvent(event), dx / scale, dy / scale);
     }
@@ -750,6 +801,29 @@ public final class ClickGui extends Screen {
             } else assignBind(event.key() == InputConstants.KEY_BACKSPACE ? InputConstants.UNKNOWN : InputConstants.getKey(event));
             return true;
         }
+        if (browserOpen) {
+            if (shortcut.matches(event)) {
+                onClose();
+                return true;
+            }
+            if (BrowserView.INSTANCE.addressFocused()) {
+                if (event.key() == 257 || event.key() == 335) {
+                    BrowserView.INSTANCE.submitAddress();
+                    browserFocused = true;
+                } else if (event.key() == InputConstants.KEY_ESCAPE) {
+                    BrowserView.INSTANCE.blurAddress();
+                } else BrowserView.INSTANCE.addressKey(event);
+                return true;
+            }
+            if (browserFocused) {
+                if (event.key() == InputConstants.KEY_ESCAPE) {
+                    browserFocused = false;
+                    return true;
+                }
+                BrowserView.INSTANCE.key(event.key(), event.hasControlDown());
+                return true;
+            }
+        }
         if (event.hasControlDown() && event.key() == InputConstants.KEY_F) {
             if (library != null) select(category, null);
             if (search != null) setInitialFocus(search);
@@ -760,6 +834,16 @@ public final class ClickGui extends Screen {
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    @Override public boolean charTyped(CharacterEvent event) {
+        if (browserOpen && BrowserView.INSTANCE.addressFocused()) {
+            return BrowserView.INSTANCE.addressChar(event);
+        }
+        if (browserOpen && browserFocused) {
+            return BrowserView.INSTANCE.typed(new String(Character.toChars(event.codepoint())));
+        }
+        return super.charTyped(event);
     }
 
     void captureBind(KeyMapping mapping) { pendingBind = mapping; }
@@ -775,6 +859,7 @@ public final class ClickGui extends Screen {
     @Override public void onClose() {
         if (!closing) {
             closing = true;
+            BrowserView.INSTANCE.setVisible(false);
             HudDrag.finishDrag();
             GuiAudio.close();
         }

@@ -25,14 +25,7 @@ import com.orbitdlc.client.module.visual.ExtraVisuals;
 import com.orbitdlc.client.module.visual.MotionBlur;
 import com.orbitdlc.client.module.visual.ShaderCrystal;
 import com.orbitdlc.client.module.visual.VisualModules;
-import com.orbitdlc.client.module.world.Ambience;
-import com.orbitdlc.client.module.world.BlockOverlay;
-import com.orbitdlc.client.module.world.Clouds;
-import com.orbitdlc.client.module.world.Nebula;
-import com.orbitdlc.client.module.world.CustomFog;
-import com.orbitdlc.client.module.world.RealisticSky;
-import com.orbitdlc.client.module.world.Snow;
-import com.orbitdlc.client.module.world.ShaderSky;
+import com.orbitdlc.client.module.world.*;
 import com.orbitdlc.client.module.world.lyrics.WorldLyrics;
 import com.orbitdlc.client.social.OrbitBadges;
 import com.orbitdlc.client.social.OrbitFriends;
@@ -57,8 +50,6 @@ import com.orbitdlc.client.module.player.ChatFilter;
 import com.orbitdlc.client.module.player.FakeLags;
 import com.orbitdlc.client.module.player.FastLoad;
 import com.orbitdlc.client.module.visual.ThirdPerson;
-import com.orbitdlc.client.module.world.Macros;
-import com.orbitdlc.client.module.world.ModuleBinds;
 
 public final class OrbitDLCClient implements ClientModInitializer {
     private final ModuleManager modules = new ModuleManager();
@@ -191,7 +182,6 @@ public final class OrbitDLCClient implements ClientModInitializer {
             Fly.INSTANCE.tick(mc);
             AirStuck.INSTANCE.tick(mc);
             AutoFish.INSTANCE.tick(mc);
-
         });
         modules.register(FastLoad.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(FastLoad.INSTANCE::tick);

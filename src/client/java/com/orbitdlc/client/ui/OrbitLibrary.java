@@ -30,6 +30,7 @@ final class OrbitLibrary {
     private static final int INPUT_HEIGHT = 20;
     private static final int THEME_FIELD_TOP = 139;
     private static final int THEME_FIELD_GAP = 32;
+
     enum Tab {
         VISUALS("Visuals"), UTILITIES("Utilities"), FRIENDS("Friends"), CONFIGS("Configs"), THEMES("Themes"),
         COSMETICS("Cosmetics");
