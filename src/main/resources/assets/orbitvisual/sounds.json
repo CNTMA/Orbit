@@ -1,0 +1,8 @@
+{
+  "custom.slashy": {
+    "sounds": ["orbitvisual:hmi/slashy"]
+  },
+  "ui.module_toggle": {
+    "sounds": ["orbitvisual:ui/enable"]
+  }
+}

@@ -1,33 +1,24 @@
 {
-	"schemaVersion": 1,
-	"id": "orbitdlc",
-	"version": "${version}",
-	"name": "OrbitDLC",
-	"description": "OrbitDLC client mod.",
-	"authors": ["Biwer!", "Astrrrax!"],
-	"license": "CC0-1.0",
-	"icon": "assets/orbitdlc/black_hole.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"com.orbitdlc.OrbitDLC"
-		],
-		"client": [
-			"com.orbitdlc.client.OrbitDLCClient"
-		]
-	},
-	"accessWidener": "orbitdlc.accesswidener",
-	"mixins": [
-		"orbitdlc.mixins.json",
-		{
-			"config": "orbitdlc.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "orbitvisual",
+  "version": "${version}",
+  "name": "OrbitVisual",
+  "icon": "assets/orbitvisual/black_hole.png",
+  "description": "Лучше - не бывает.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.orbitvisual.OrbitVisual"] },
+  "mixins": ["orbitvisual.mixins.json"],
+  "jars": [
+    { "file": "META-INF/jars/hmi-luaj-3.0.1.jar" },
+    { "file": "META-INF/jars/IAS-9.0.8+26.3-fabric.jar" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "ias": "9.0.8+26.3-fabric",
+    "fabric-key-mapping-api-v1": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-rendering-v1": "*"
+  }
 }

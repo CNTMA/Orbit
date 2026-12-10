@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "dev.orbitvisual.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "TitleMenuMixin", "AccountSwitcherTitleMixin", "ConfigSuggestionsMixin",
+    "AnimatedHotbarMixin", "AnimatedChatMixin",
+    "ScreenMotionMixin", "ScreenMotionInputMixin", "WidgetMotionMixin", "ScreenMotionLifecycleMixin", "ScreenMotionScissorMixin",
+    "TypingEditBoxMixin", "TypingMultilineFieldMixin", "TypingMultilineWidgetMixin",
+    "ChatHudMixin", "EditBoxSelectionAccess", "ClientClockInstanceMixin", "ClientClockManagerMixin", "ClientWeatherMixin", "GameRendererMixin", "FrameLimiterMixin", "SkyCoreDisplayMixin",
+    "GuiCaptureMixin", "GuiGraphicsAccess", "GuiHudMixin", "KeyboardHandlerMixin", "LevelSkyMixin", "LevelWeatherMixin", "RenderPipelinesAccess", "RenderTypeAccess",
+    "WeatherRendererMixin", "WetTerrainMixin", "PlayerJumpMixin", "PlayerNameTagMixin", "CombatFeedbackMixin", "KillEffectCorpseMixin",
+    "HmiHandsMixin", "HmiHandSelectionMixin", "HmiPlayerSwingMixin", "HmiInteractionMixin", "HmiModelResolverMixin", "HmiLayerQuadsMixin",
+    "HmiUsingItemMixin", "HmiUseDurationMixin", "ViewmodelMixin", "SwingAnimationsMixin", "InstantEquipMixin",
+    "PvPOverlayMixin", "PvPCameraMixin", "PvPHudMixin",
+    "WetBlockEntityScopeMixin", "WetBlockEntitySubmitMixin", "WetRenderTypeMixin", "WetPreparedTypeMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
