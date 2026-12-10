@@ -217,7 +217,10 @@
 | Player | Player HUD Editor | Planned | Planned |
 | Player | Custom Player Overlay | Planned | Planned |
 | Player | Player Notifications | Planned | Planned |
+| Player | AutoAuth | Implemented | Manual |
+| Player | Anti AFK | Implemented | Manual |
 | Movement | Sprint | Planned (GUI placeholder) | Planned |
+| Movement | Speed | Implemented | Manual |
 | Movement | Toggle Sprint | Planned | Planned |
 | Movement | Auto Jump | Planned | Planned |
 | Movement | Step | Planned (GUI placeholder) | Planned |

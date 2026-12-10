@@ -194,4 +194,53 @@ public final class AuraUtil {
 
         return Math.signum(diff) * step;
     }
+
+    /**
+     * Size of one mouse-rotation step for the current sensitivity: Delta's
+     * {@code (sens*0.6+0.2)^3 * 1.2} grid (same number as the gcd*0.15 step from the anti-detect notes).
+     */
+    public static double mouseGrid() {
+        var mc = Minecraft.getInstance();
+        double sensitivity = mc.options.sensitivity().get();
+        double f = sensitivity * 0.6 + 0.2;
+        return Math.max(f * f * f * 1.2, 0.0005);
+    }
+
+    /**
+     * Port of Delta's {@code RotationProcessor.a(last, current)}: move {@code last} towards
+     * {@code target} by whole mouse-grid steps and never overshoot. A real mouse can only produce
+     * rotations on this grid, so anything else is an instant tell for a rotation check.
+     */
+    public static float gcdStep(float last, float target, boolean yaw) {
+        double grid = mouseGrid();
+        double delta = yaw ? Mth.wrapDegrees(target - last) : (target - last);
+        if (Math.abs(delta) < grid * 0.5) {
+            return last;
+        }
+        double steps = Math.round(delta / grid);
+        if (steps == 0) {
+            steps = Math.signum(delta);
+        }
+        double stepped = last + steps * grid;
+        if ((stepped - last) * delta < 0 || Math.abs(stepped - last) > Math.abs(delta) + grid * 0.5) {
+            stepped = last + delta;
+        }
+        return (float) stepped;
+    }
+
+    /**
+     * Port of Delta's {@code AuraUtil.a(start, end, amount)}: lerp towards the target angle and
+     * snap the result to the mouse grid, finishing exactly on the target when it is close enough.
+     */
+    public static float lerpAngle(float start, float end, float amount, boolean yaw) {
+        float a = Mth.clamp(amount, 0.0F, 1.0F);
+        float delta = Mth.wrapDegrees(end - start);
+        if (Math.abs(delta) < 0.5F) {
+            return end;
+        }
+        float stepped = Mth.wrapDegrees(start + delta * a);
+        float patched = gcdStep(start, stepped, yaw);
+        float remaining = Mth.wrapDegrees(end - patched);
+        return Math.abs(remaining) < 0.5F ? end : patched;
+    }
 }

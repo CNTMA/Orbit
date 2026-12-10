@@ -17,6 +17,11 @@ public abstract class KeyboardInputMixin extends ClientInput {
         // MoveUtil теперь должен возвращать Vec2 (x = стрейф, y = вперёд/назад)
         Vec2 corrected = MoveUtil.getCorrectedMovement();
 
+        // Deliberately NO camera-relative rotation here. Rotating the WASD vector makes the client
+        // move in a direction no vanilla keyboard input can produce for the yaw we send, and Grim's
+        // Simulation check (which replays vanilla input handling) can no longer reproduce the move:
+        // that is exactly the "Client input length 0.13 / Simulated input length 0.018" dump.
+        // Vanilla input + vanilla movement + the yaw we send = a fully consistent simulation.
         if (corrected != null) {
             // Напрямую перезаписываем вектор движения, который игра использует для ходьбы
             this.moveVector = corrected;

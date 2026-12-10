@@ -13,6 +13,8 @@ import com.orbitdlc.client.module.movement.*;
 import com.orbitdlc.client.module.visual.MaceSmash;
 import com.orbitdlc.client.module.visual.KillEffect;
 import com.orbitdlc.client.module.player.ChinaHat;
+import com.orbitdlc.client.module.player.AntiAfk;
+import com.orbitdlc.client.module.player.AutoAuth;
 import com.orbitdlc.client.module.player.ShaderHand;
 import com.orbitdlc.client.module.player.Skin;
 import com.orbitdlc.client.module.player.SwingAnimations;
@@ -29,6 +31,7 @@ import com.orbitdlc.client.module.world.*;
 import com.orbitdlc.client.module.world.lyrics.WorldLyrics;
 import com.orbitdlc.client.social.OrbitBadges;
 import com.orbitdlc.client.social.OrbitFriends;
+import com.orbitdlc.client.social.OrbitStaff;
 import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.ui.ClickGuiShortcut;
 import com.orbitdlc.client.ui.GlassBackdrop;
@@ -65,6 +68,10 @@ public final class OrbitDLCClient implements ClientModInitializer {
         MaceSmash.INSTANCE.register();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MaceSmash.INSTANCE.close());
         modules.register(Sprint.INSTANCE);
+        modules.register(Speed.INSTANCE);
+        modules.register(AutoAuth.INSTANCE);
+        AutoAuth.INSTANCE.register();
+        modules.register(AntiAfk.INSTANCE);
         modules.register(JumpCircles.INSTANCE);
         ClientTickEvents.END_CLIENT_TICK.register(JumpCircles.INSTANCE::tick);
         VisualModules.registerShader(modules);
@@ -180,6 +187,9 @@ public final class OrbitDLCClient implements ClientModInitializer {
             Freecam.INSTANCE.tick(mc);
             NoFall.INSTANCE.tick(mc);
             Fly.INSTANCE.tick(mc);
+            Speed.INSTANCE.tick(mc);
+            AutoAuth.INSTANCE.tick(mc);
+            AntiAfk.INSTANCE.tick(mc);
             AirStuck.INSTANCE.tick(mc);
             AutoFish.INSTANCE.tick(mc);
         });
@@ -195,5 +205,7 @@ public final class OrbitDLCClient implements ClientModInitializer {
         modules.register(AirStuck.INSTANCE);
         modules.register(AutoFish.INSTANCE);
         modules.register(NoPush.INSTANCE);
+        OrbitStaff.register();
+        Gps.INSTANCE.register();
     }
 }

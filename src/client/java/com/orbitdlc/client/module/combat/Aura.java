@@ -8,8 +8,10 @@ import com.orbitdlc.client.module.Category;
 import com.orbitdlc.client.module.Module;
 import com.orbitdlc.client.module.util.AuraUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -21,9 +23,12 @@ import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 import com.orbitdlc.client.ui.ModuleSettings;
 import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.social.OrbitFriends;
+import com.orbitdlc.client.module.util.Look;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -53,6 +58,12 @@ public final class Aura extends Module {
     private boolean smartSprint = false;
     private boolean antiGrim = true;
     private boolean autoJump = true;
+    /** Delta-style aiming: snap the view straight onto the aim point instead of gliding to it. */
+    private boolean instantAim = false;
+    /** Delta-style silent rotations: the camera keeps the player's view, the body turns to the target. */
+    private boolean silentAim = false;
+    /** TEMP debug switch: forces silent aim off so the aim can be watched from first person. */
+    private static final boolean SILENT_OFF = true;
     private String targetPriority = "Crosshair";
     private String moveCorrection = "Follow";
 
@@ -66,11 +77,26 @@ public final class Aura extends Module {
     public double reach;
 
     // === Плавные настройки наводки ===
+    /** Aim speed in percent of the built-in maximum (lower = smoother, slower tracking). */
+    private int aimSpeedPercent = 45;
     private final float yawSpeed = 26f;
     private final float pitchSpeed = 25f;
+    /** Vertical aim speed/gain while airborne: jump-induced pitch movement is kept tiny on purpose. */
+    private final float AIR_PITCH_MAX = 5f;
+    /** Max body turn per tick in silent mode (the camera is free, so this is invisible). */
+    private static final float SILENT_YAW_MAX = 35f;
+    private static final float SILENT_PITCH_MAX = 22f;
+    /** Max change of the smoothed pitch target per tick while airborne (jump swing limiter). */
+    private static final float AIR_AIM_PITCH_STEP = 4f;
+    private final float AIR_PITCH_GAIN = 0.15f;
     private final float smoothFactor = 0.09f;
     private final float predictTicks = 2.7f;
     private final boolean antiJitter = true;
+
+    /** Low-passed aim angles: the target point can jump between hitbox points, the view should not. */
+    private float smoothAimYaw;
+    private float smoothAimPitch;
+    private boolean hasSmoothAim;
 
     private float currentYawSpeed = 0f;
     private float currentPitchSpeed = 0f;
@@ -92,6 +118,7 @@ public final class Aura extends Module {
         ticks[10] = 0f;
         ticks[11] = 0f;
         var p = Minecraft.getInstance().player;
+        hasSmoothAim = false;
         Arrays.fill(pitchSamples, p != null ? p.getXRot() : 0f);
         yawVel = pitchVel = 0f;
         target = null;
@@ -103,12 +130,47 @@ public final class Aura extends Module {
         aimActive = false;
         yawVel = pitchVel = 0f;
         target = null;
+        Look.setActive(false);
+        hasSmoothAim = false;
         restoreSlot();
         com.orbitdlc.client.module.util.MoveUtil.setFollowing(false);
         currentYawSpeed = 0f;
         currentPitchSpeed = 0f;
         currentPredictTicks = 0f;
         currentSmoothFactor = 0.01f;
+    }
+
+    /**
+     * Delta's silent-rotation lifecycle: while the aura has a target the free camera is kept and
+     * the body is turned; when it stops the body glides back to the camera angles and only then is
+     * the camera released, so nothing visibly snaps.
+     *
+     * @return true while the reset is still running (the caller should not aim this tick)
+     */
+    private boolean updateSilent(LocalPlayer p) {
+        if (SILENT_OFF) {
+            if (Look.isActive()) {
+                Look.setActive(false);
+            }
+            return false;
+        }
+        if (silentAim && target != null) {
+            Look.setActive(true);
+            return false;
+        }
+        if (!Look.isActive()) {
+            return false;
+        }
+        float dyaw = Mth.wrapDegrees(Look.yaw() - p.getYRot());
+        float dpitch = Look.pitch() - p.getXRot();
+        if (Math.abs(dyaw) < 1.0F && Math.abs(dpitch) < 1.0F) {
+            p.setYRot(Look.yaw());
+            p.setXRot(Look.pitch());
+            Look.setActive(false);
+            return false;
+        }
+        aim(Look.yaw(), Look.pitch(), 180F, 180F, 1.0F);
+        return true;
     }
 
     private double getRealReach() {
@@ -120,16 +182,8 @@ public final class Aura extends Module {
 
     private boolean pendingClick = false;
 
-    private boolean jumpPressed;
-
     public void tick(Minecraft mc) {
-        if (jumpPressed) {
-            // give the key back to the player: still down if he is holding space himself
-            mc.options.keyJump.setDown(InputConstants.isKeyDown(InputConstants.KEY_SPACE));
-            jumpPressed = false;
-        }
-
-        // в начале tick(), после блока jumpPressed:
+        // в начале tick():
         if (sprintBlocked) {
             mc.options.keySprint.setDown(InputConstants.isKeyDown(InputConstants.KEY_LCONTROL));
             sprintBlocked = false;
@@ -149,6 +203,7 @@ public final class Aura extends Module {
                     : findTarget(true).orElse(null);
             if (target != prev && target != null) {
                 yawVel = pitchVel = 0f;
+                hasSmoothAim = false;
                 ticks[10] = 0f;
                 ticks[11] = 0f;
                 Arrays.fill(pitchSamples, p.getXRot());
@@ -159,7 +214,10 @@ public final class Aura extends Module {
 
         // Если цели нет — сбрасываем все плавные значения и выходим
         if (target == null) {
+            // Still finish the silent-rotation reset: the body has to catch up with the camera.
+            if (updateSilent(p)) { hitAge++; return; }
             aimActive = false;
+            hasSmoothAim = false;
             yawVel = pitchVel = 0f;
             ticks[8] = 1f;
             com.orbitdlc.client.module.util.MoveUtil.setFollowing(false);
@@ -171,19 +229,36 @@ public final class Aura extends Module {
             return;
         }
 
+        // Silent rotations: activate the free camera before the body starts turning, or finish the
+        // reset if the mode was just switched off.
+        if (updateSilent(p)) { hitAge++; return; }
+
         // 2. Наводка
         updateRotation(mc);
 
-        // 3. Прыжок для крита (если цель в радиусе и меч готов)
-        if (onlyCrit && autoJump && !mc.options.keyJump.isDown() && p.onGround() && !p.isInWater() && !p.onClimbable()) {
+
+        // 3. Прыжок для крита: как в Delta - прыгаем, когда заряд удара готов и цель в радиусе.
+        // Прыжок делается напрямую (jumpFromGround), а не эмуляцией пробела: эмуляция оставляла
+        // клавишу в странном состоянии и не срабатывала при открытом чате/экране.
+        if (onlyCrit && autoJump && p.onGround() && !p.isPassenger()
+                && !p.isInWater() && !p.isInLava() && !p.onClimbable()) {
             double reach = Math.min(attackRange, 3.0) - 0.05;
             if (AuraUtil.withinReach(target, reach) && p.getAttackStrengthScale(0.5f) >= 0.9f) {
-                mc.options.keyJump.setDown(true); // real input, so the server sees a jump key press
-                jumpPressed = true;
+                p.jumpFromGround();
             }
         }
 
-        // 4. Атака
+        // 3.1 "Умный спринт" (как в Delta): крит не проходит спринтом, поэтому спринт гасится
+        // ещё в воздухе, до подлёта к цели, а не за тик до удара.
+        if (onlyCrit && smartSprint && !p.onGround() && p.isSprinting()
+                && p.getAttackStrengthScale(0.5f) >= 0.9f
+                && AuraUtil.withinReach(target, Math.min(attackRange, 3.0))) {
+            p.setSprinting(false);
+        }
+
+        // 4. Атака. This runs BEFORE this tick's rotation is applied: the body yaw in use here is
+        // the one that was already sent with the previous tick's movement packet, so the server has
+        // seen the rotation the attack was made with (Grim PacketOrderB "pre-attack").
         if (canAttackNow(mc)) {
             // Сброс спринта за 1 тик до удара (для крита и Grim)
             if (p.isSprinting()) {
@@ -192,21 +267,44 @@ public final class Aura extends Module {
                 return; // Ждем следующего тика, чтобы сервер обработал остановку спринта
             }
 
-            // Бьем
-            ((com.orbitdlc.client.mixin.MinecraftAccessor) mc).orbitdlc$startAttack();
-            hitAge = 0;
-            ticks[5] = random(8f, 10f);
-            ticks[9] = (int) random(9f, 13f);
-            if (ticks[2] == -1f) ticks[4] = (int) random(30f, 35f);
-            ticks[2] += 1f;
-
-            // в блоке «4. Атака»:
-            if (p.isSprinting()) {
-                p.setSprinting(false);
-                mc.options.keySprint.setDown(false); // не даёт клиенту снова включить спринт до удара
-                sprintBlocked = true;
-                return;
+            // "Адаптивные удары" (как в Delta): на тик удара отпускаем клавиши движения,
+            // чтобы не проскакивать мимо цели.
+            if (adaptiveHit) {
+                com.orbitdlc.client.module.util.MoveUtil.requestStop();
             }
+
+            boolean hit = false;
+            if (silentAim && Look.isActive() && mc.gameMode != null) {
+                // "Simulated left click": go through the vanilla attack path (Minecraft#startAttack)
+                // but point the crosshair pick at the aura target, because in silent mode the camera
+                // looks somewhere else.
+                var previousHit = mc.hitResult;
+                var previousPick = mc.crosshairPickEntity;
+                mc.hitResult = new net.minecraft.world.phys.EntityHitResult(target);
+                mc.crosshairPickEntity = target;
+                try {
+                    hit = ((com.orbitdlc.client.mixin.MinecraftAccessor) mc).orbitdlc$startAttack();
+                } finally {
+                    mc.hitResult = previousHit;
+                    mc.crosshairPickEntity = previousPick;
+                }
+            } else {
+                hit = ((com.orbitdlc.client.mixin.MinecraftAccessor) mc).orbitdlc$startAttack();
+            }
+
+            if (hit) {
+                hitAge = 0;
+                ticks[5] = random(8f, 10f);
+                ticks[9] = (int) random(9f, 13f);
+                if (ticks[2] == -1f) ticks[4] = (int) random(30f, 35f);
+                ticks[2] += 1f;
+            }
+        }
+
+        // 5. The new rotation is applied AFTER the hit and will be sent with this tick's movement
+        // packet, so the next attack always uses a rotation the server already knows.
+        if (Look.isActive()) {
+            applySilentStep(p);
         }
 
         hitAge++;
@@ -227,9 +325,11 @@ public final class Aura extends Module {
                 && !(mc.gui.screen() instanceof ModuleSettings)) return false;
 
         if (onlyCrit) {
-            if (p.onGround()) return false;
-            if (p.fallDistance > 0.0f && !p.isInWater() && !p.onClimbable()) return true;
-            if (p.getDeltaMovement().y > 0) return false;
+            // Ванильные условия крита: в падении, не в воде/на лестнице, не пассажир.
+            // Спринт проверяется в tick(): за тик до удара он уже сброшен.
+            if (p.onGround() || p.isPassenger()) return false;
+            if (p.fallDistance <= 0.0f) return false;
+            if (p.isInWater() || p.isInLava() || p.onClimbable()) return false;
             return true;
         }
 
@@ -251,26 +351,141 @@ public final class Aura extends Module {
             currentPredictTicks = Math.max(targetTick, currentPredictTicks - step);
         }
 
-        double predictX = velocity.x * currentPredictTicks;
-        double predictZ = velocity.z * currentPredictTicks;
-        double predictY = target.onGround() ? velocity.y * currentPredictTicks : 0;
+        Vec3 predict = new Vec3(
+                velocity.x * currentPredictTicks,
+                target.onGround() ? velocity.y * currentPredictTicks : 0,
+                velocity.z * currentPredictTicks);
 
-        Vec3 playerVelocity = p.getDeltaMovement();
-        Vec3 playerEye = p.getEyePosition().add(playerVelocity.scale(currentPredictTicks * 0.5));
+        // Delta-style aiming: pick the nearest *visible* point of the hitbox (9x9x9 grid, centroid
+        // of the visible ones) instead of the geometric centre, so the crosshair lands on a point
+        // the server also sees through the same raycast.
+        double aimReach = Math.min(attackRange, getRealReach());
+        boolean throughWalls = aimMode.startsWith("FanTime") || noWallCheck;
+        Vec3 aimVec = AuraUtil.getAimPoint(p.getEyePosition(), target, aimReach, throughWalls, predict);
 
-        Vec3 aimPos = target.getBoundingBox().getCenter().add(predictX, predictY, predictZ);
-        Vec3 offset = aimPos.subtract(playerEye);
+        if (aimVec.lengthSqr() < 1.0E-8) {
+            // Nothing visible (or no hit point in reach): keep the current look, like Delta's
+            // Look.b()/Look.c() fallback.
+            aimActive = false;
+            return;
+        }
 
-        float targetYaw = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(offset.z, offset.x)) - 90.0);
-        float targetPitch = (float) -Math.toDegrees(Math.atan2(offset.y, Math.hypot(offset.x, offset.z)));
+        double horizontal = Math.hypot(aimVec.x, aimVec.z);
+        float targetYaw = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(aimVec.z, aimVec.x)) - 90.0);
+        float targetPitch = (float) -Math.toDegrees(Math.atan2(aimVec.y, horizontal));
 
-        float currentPitchSpeed = pitchSpeed;
-        if (!p.onGround()) currentPitchSpeed *= 1.3f;
+        // Standing right above / inside the target: the horizontal direction is pure noise, so the
+        // yaw flips around and the aura "spins". Fade the yaw correction out as the target gets
+        // closer to the vertical axis, and freeze it completely when the eye is inside the hitbox.
+        if (target.getBoundingBox().inflate(0.05).contains(p.getEyePosition())) {
+            targetYaw = p.getYRot();
+        } else if (horizontal < 0.6) {
+            float weight = (float) Mth.clamp(horizontal / 0.6, 0.0, 1.0);
+            targetYaw = p.getYRot() + Mth.wrapDegrees(targetYaw - p.getYRot()) * weight;
+        }
+        targetPitch = Mth.clamp(targetPitch, -88.0F, 88.0F);
 
-        if (aimMode.equals("Legit")) aim(targetYaw, targetPitch, yawSpeed * 0.9f, currentPitchSpeed * 0.9f, 0.3f);
-        else aim(targetYaw, targetPitch, yawSpeed, currentPitchSpeed, 0.5f);
+        // Delta's mace / elytra branch: outside FanTime the aim is not snapped, it lerps 80% of the
+        // way and rides a slow three-sine wobble, applied with a huge turn speed.
+        float time = p.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        boolean maceAim = !aimMode.startsWith("FanTime")
+                && (hasMaceInHotbar(p) || (p.isFallFlying() && AuraUtil.withinReach(target, 3.0)));
+        if (maceAim) {
+            float smoothW = (float) (Math.sin(time * 0.31) * 0.5
+                    + Math.sin(time * 0.73 + 1.1) * 0.3
+                    + Math.sin(time * 1.7 + 2.6) * 0.2);
+            targetYaw = AuraUtil.lerpAngle(p.getYRot(), targetYaw, 0.8F, true) + smoothW;
+            targetPitch = Mth.clamp(AuraUtil.lerpAngle(p.getXRot(), targetPitch, 0.8F, false) + smoothW, -90F, 90F);
+        }
+
+        // Delta's "bait" wobble from RotationProcessor: a hair of movement while a throwable is in
+        // use, so the rotation never looks frozen at the exact same angle.
+        float[] wobble = baitWobble(mc, p, time);
+        targetYaw += wobble[0];
+        targetPitch = Mth.clamp(targetPitch + wobble[1], -90F, 90F);
+
+        // The chosen hitbox point can jump from one side of the body to the other (especially when
+        // the player jumps over the target). Low-pass the angles: small flicker is damped hard, a
+        // real direction change is followed quickly, so it becomes a sweep instead of a snap.
+        if (!hasSmoothAim) {
+            smoothAimYaw = targetYaw;
+            smoothAimPitch = targetPitch;
+            hasSmoothAim = true;
+        } else {
+            float deltaYaw = Mth.wrapDegrees(targetYaw - smoothAimYaw);
+            float deltaPitch = targetPitch - smoothAimPitch;
+            float total = Math.abs(deltaYaw) + Math.abs(deltaPitch);
+            float rate = Mth.clamp(total / 15.0F, 0.3F, 0.9F);
+            float appliedYaw = deltaYaw * rate;
+            float appliedPitch = deltaPitch * rate;
+            if (!p.onGround()) {
+                // Jumping moves the eye and the aim point up/down a lot: do not chase it fully,
+                // otherwise the crosshair visibly bobs with every jump.
+                appliedPitch = Mth.clamp(appliedPitch, -AIR_AIM_PITCH_STEP, AIR_AIM_PITCH_STEP);
+            }
+            smoothAimYaw = Mth.wrapDegrees(smoothAimYaw + appliedYaw);
+            smoothAimPitch += appliedPitch;
+        }
+        targetYaw = smoothAimYaw;
+        targetPitch = smoothAimPitch;
+
+        if (instantAim) {
+            // Still routed through the per-frame applier (with mouse-grid snapping), otherwise a
+            // 20 Hz snap looks like a slideshow. 720 deg/tick reaches the point within one frame.
+            aim(targetYaw, targetPitch, 720F, 720F, 1.0F);
+        } else if (maceAim) {
+            aim(targetYaw, targetPitch, 180F, 180F, 0.9F);
+        } else {
+            float scale = Mth.clamp(aimSpeedPercent / 100f, 0.1f, 1f);
+            float currentPitchSpeed = pitchSpeed * scale;
+            if (!p.onGround()) currentPitchSpeed *= 1.3f;
+            float gain = Math.max(0.12f, (aimMode.equals("Legit") ? 0.3f : 0.5f) * scale);
+            if (aimMode.equals("Legit")) aim(targetYaw, targetPitch, yawSpeed * 0.9f * scale, currentPitchSpeed * 0.9f, gain);
+            else aim(targetYaw, targetPitch, yawSpeed * scale, currentPitchSpeed, gain);
+        }
         ticks[1] = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(
                 target.getZ() - p.getZ(), target.getX() - p.getX())) - 90.0);
+    }
+
+    private static boolean hasMaceInHotbar(Player player) {
+        for (int i = 0; i < 9; i++) {
+            if (player.getInventory().getItem(i).is(Items.MACE)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Applies the silent rotation at tick time. The cap keeps the body turn smooth, the GCD snap
+     * keeps it on the mouse grid, and because this runs before the player movement of the same tick
+     * the server simulation sees a consistent (rotation, position) pair.
+     */
+    private void applySilentStep(LocalPlayer p) {
+        if (!aimActive) {
+            return;
+        }
+        float deltaYaw = Mth.wrapDegrees(aimYaw + aimYawRate - p.getYRot());
+        float deltaPitch = aimPitch - p.getXRot();
+        float stepYaw = Mth.clamp(deltaYaw, -SILENT_YAW_MAX, SILENT_YAW_MAX);
+        float stepPitch = Mth.clamp(deltaPitch, -SILENT_PITCH_MAX, SILENT_PITCH_MAX);
+        p.setYRot(AuraUtil.gcdStep(p.getYRot(), Mth.wrapDegrees(p.getYRot() + stepYaw), true));
+        p.setXRot(Mth.clamp(AuraUtil.gcdStep(p.getXRot(),
+                Mth.clamp(p.getXRot() + stepPitch, -90F, 90F), false), -90F, 90F));
+    }
+
+    /** Delta's throwable bait wobble; returns {yawOffset, pitchOffset} in degrees. */
+    private static float[] baitWobble(Minecraft mc, Player player, float time) {
+        if (!player.isUsingItem()) return new float[]{0F, 0F};
+        var use = player.getUseItem();
+        if (!(use.is(Items.WIND_CHARGE) || use.is(Items.ENDER_PEARL) || use.is(Items.SNOWBALL)
+                || use.is(Items.SPLASH_POTION) || use.is(Items.DRIED_KELP))) {
+            return new float[]{0F, 0F};
+        }
+        float sw = (float) ((Math.sin(time * 0.8) * 11.0
+                + Math.sin(time * 0.04 + 17.2) * 1.5
+                + Math.sin(time * 0.11 + 5.8) * 3.0
+                + Math.sin(time * 0.07 + 12.3)) / 6.0);
+        float sh = (float) ((Math.sin(time * 0.1) + Math.sin(time * 0.03 + 54.1) * 0.5) / 4.0);
+        return new float[]{Mth.clamp(sw, -0.15F, 0.15F), Mth.clamp(sh, -0.15F, 0.15F)};
     }
 
     private float yawVel;
@@ -302,21 +517,45 @@ public final class Aura extends Module {
         lastFrame = now;
         var p = Minecraft.getInstance().player;
         if (!isEnabled() || !aimActive || p == null || dt <= 0f) return;
+        // Silent rotations are tick-based (see tick()): the camera does not follow the body, so the
+        // per-frame interpolation is pointless and would only change the yaw after the move packet.
+        if (Look.isActive()) return;
         // the aim point was computed at the last tick: move it on by the time passed since then
         float ahead = Mth.clamp((now - aimTime) / 50_000_000f, 0f, 1.5f);
         float diffYaw = Mth.wrapDegrees(aimYaw + aimYawRate * ahead - p.getYRot());
         float diffPitch = aimPitch + aimPitchRate * ahead - p.getXRot();
-        yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt, aimYawRate);
-        // while jumping / in the air the vertical aim is frozen: the height keeps changing and made a wave
-        // In the air the crosshair only moves if it has left the target's hitbox: no wave, but it still hits.
-        boolean airborne = !p.onGround();
-        boolean onTarget = airborne && target != null
-                && AuraUtil.aimsAt(p.getEyePosition(), p.getYRot(), p.getXRot(), 4.0, target, true);
-        if (onTarget) pitchVel = 0f;
-        else pitchVel = smoothVel(pitchVel, diffPitch, aimPitchMax, airborne ? aimGain * 0.6f : aimGain, dt,
-                airborne ? 0f : aimPitchRate);
-        p.setYRot(p.getYRot() + noOvershoot(yawVel * dt, diffYaw));
-        p.setXRot(Mth.clamp(p.getXRot() + noOvershoot(pitchVel * dt, diffPitch), -90f, 90f));
+        if (instantAim) {
+            // Instant mode must not wait for the acceleration ramp, otherwise the view lags a few
+            // frames behind every snap (the "jerky" feel). Speed is set directly, the step is still
+            // limited by noOvershoot below, so the frame it lands on is exact.
+            yawVel = Mth.clamp(diffYaw, -aimYawMax, aimYawMax);
+            pitchVel = Mth.clamp(diffPitch, -aimPitchMax, aimPitchMax);
+        } else {
+            yawVel = smoothVel(yawVel, diffYaw, aimYawMax, aimGain, dt, aimYawRate);
+            // while jumping / in the air the vertical aim is frozen: the height keeps changing and made a wave
+            // In the air the crosshair only moves if it has left the target's hitbox: no wave, but it still hits.
+            boolean airborne = !p.onGround();
+            boolean onTarget = airborne && target != null
+                    && AuraUtil.aimsAt(p.getEyePosition(), p.getYRot(), p.getXRot(), 5.0, target, true);
+            if (onTarget) {
+                // The crosshair is still inside the hitbox: any further vertical correction during a
+                // jump is just the eye height moving the aim point around, so do not move at all.
+                pitchVel = 0f;
+            } else {
+                // In the air the vertical aim is heavily damped: a jump moves the eye (and therefore
+                // the aim point) by a lot every tick, and a fast up/down sweep of the crosshair is a
+                // textbook rotation-check flag. Small speed, small gain, no aim-point lag term.
+                float maxPitch = airborne ? Math.min(aimPitchMax, AIR_PITCH_MAX) : aimPitchMax;
+                float gain = airborne ? aimGain * AIR_PITCH_GAIN : aimGain;
+                pitchVel = smoothVel(pitchVel, diffPitch, maxPitch, gain, dt, airborne ? 0f : aimPitchRate);
+            }
+        }
+        // Mouse-grid snap (Delta's RotationProcessor.a): every applied step is a whole number of
+        // the sensitivity grid, so a rotation check sees ordinary mouse input.
+        float newYaw = p.getYRot() + noOvershoot(yawVel * dt, diffYaw);
+        p.setYRot(AuraUtil.gcdStep(p.getYRot(), newYaw, true));
+        float newPitch = Mth.clamp(p.getXRot() + noOvershoot(pitchVel * dt, diffPitch), -90f, 90f);
+        p.setXRot(AuraUtil.gcdStep(p.getXRot(), newPitch, false));
     }
 
     /** Speed (degrees per tick) eases towards the wanted speed; same top speed as before, scaled by frame time. */
@@ -438,6 +677,9 @@ public final class Aura extends Module {
         s.addProperty("moveCorrection", moveCorrection);
         s.addProperty("antiGrim", antiGrim);
         s.addProperty("autoJump", autoJump);
+        s.addProperty("instantAim", instantAim);
+        s.addProperty("silentAim", silentAim);
+        s.addProperty("aimSpeedPercent", aimSpeedPercent);
         return s;
     }
 
@@ -461,6 +703,9 @@ public final class Aura extends Module {
         moveCorrection = s.has("moveCorrection") ? s.get("moveCorrection").getAsString() : "Follow";
         antiGrim = !s.has("antiGrim") || s.get("antiGrim").getAsBoolean();
         autoJump = !s.has("autoJump") || s.get("autoJump").getAsBoolean();
+        instantAim = s.has("instantAim") && s.get("instantAim").getAsBoolean();
+        silentAim = s.has("silentAim") && s.get("silentAim").getAsBoolean();
+        aimSpeedPercent = s.has("aimSpeedPercent") ? Math.clamp(s.get("aimSpeedPercent").getAsInt(), 10, 100) : 45;
     }
 
     @Override public String description() { return "Automatically aims and attacks nearby targets."; }
@@ -482,6 +727,9 @@ public final class Aura extends Module {
                             default -> "Legit";
                         }, row);
                 row += 4;
+                toggleAt("Instant aim", row, () -> instantAim, () -> instantAim = !instantAim); row += 22;
+                toggleAt("Silent aim", row, () -> silentAim, () -> silentAim = !silentAim); row += 22;
+                slider("Aim speed", "%", row, 10, 100, () -> aimSpeedPercent, value -> aimSpeedPercent = value); row += 24;
 
                 row = choicesAt(java.util.List.of("Focus", "Free", "Follow"),
                         i -> switch (i) {

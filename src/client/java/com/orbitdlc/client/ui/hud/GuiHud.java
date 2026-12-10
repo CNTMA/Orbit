@@ -4,16 +4,17 @@ import brokke.cc.util.animation.Animation;
 import brokke.cc.util.animation.Easing;
 import com.orbitdlc.OrbitDLC;
 import com.orbitdlc.client.media.MusicPlayer;
-import com.orbitdlc.client.ui.hud.HudActivity.Badge;
 import com.orbitdlc.client.module.Category;
 import com.orbitdlc.client.module.Module;
 import com.orbitdlc.client.module.misc.Animations;
+import com.orbitdlc.client.social.OrbitStaff;
 import com.orbitdlc.client.ui.ClickGui;
 import com.orbitdlc.client.ui.ModuleSettings;
 import com.orbitdlc.client.ui.OrbitTheme;
+import com.orbitdlc.client.ui.hud.HudActivity.Badge;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 
@@ -34,6 +36,7 @@ import static com.orbitdlc.client.ui.hud.HudLook.*;
 public final class GuiHud extends Module {
     private static final DateTimeFormatter CLOCK_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final Pill KEYBINDS = new Pill(HudIcon.KEYBOARD, "Keybinds");
+    private static final Pill STAFF = new Pill(HudIcon.PING, "Staff");
     private static final Pill POTIONS = new Pill(HudIcon.POTIONS, "Potions");
     private final HudActivity activity = new HudActivity();
     private final HudVitals vitals = new HudVitals();
@@ -74,10 +77,10 @@ public final class GuiHud extends Module {
     }
 
     enum Widget {
-        BRAND("Session status"), EFFECTS("Effects"), BINDS("Keybinds"), TARGET("Target health"),
-        HOTBAR("Hotbar"), POSITION("Coordinates"), FPS("FPS"), CLOCK("Local time"),
-        SPEED("Movement speed"), BIOME("Biome"), MUSIC("Music Player"), PING("Ping"),
-        COOLDOWNS("Cooldowns"), QUICK_KEYS("Quick keys"), NOTIFICATIONS("Notifications");
+        BRAND("Session status"), EFFECTS("Effects"), BINDS("Keybinds"), STAFF("Staff list"),
+        TARGET("Target health"), HOTBAR("Hotbar"), POSITION("Coordinates"), FPS("FPS"),
+        CLOCK("Local time"), SPEED("Movement speed"), BIOME("Biome"), MUSIC("Music Player"),
+        PING("Ping"), COOLDOWNS("Cooldowns"), QUICK_KEYS("Quick keys"), NOTIFICATIONS("Notifications");
 
         final String label;
 
@@ -87,7 +90,7 @@ public final class GuiHud extends Module {
     }
 
     private static final EnumSet<Widget> OLD_DEFAULTS = EnumSet.range(Widget.BRAND, Widget.HOTBAR);
-    private static final EnumSet<Widget> NEW_WIDGETS = EnumSet.of(Widget.PING, Widget.COOLDOWNS,
+    private static final EnumSet<Widget> NEW_WIDGETS = EnumSet.of(Widget.STAFF, Widget.PING, Widget.COOLDOWNS,
             Widget.QUICK_KEYS, Widget.NOTIFICATIONS);
     private final EnumSet<Widget> visible = EnumSet.complementOf(EnumSet.of(Widget.MUSIC, Widget.BIOME));
 
@@ -144,7 +147,6 @@ public final class GuiHud extends Module {
             }
         };
     }
-
 
     public GuiHud() {
         super("gui", Category.VISUALS);
@@ -330,6 +332,7 @@ public final class GuiHud extends Module {
             if (!keyRows.isEmpty() || editing(client)) submitTable("keys", KEYBINDS, keyRows, HudDrag.Widget.KEYS,
                     MARGIN, Math.round(HudDrag.height() * 0.41f), 92, animateHud);
         }
+        if (visible.contains(Widget.STAFF)) staff(client);
         if (visible.contains(Widget.EFFECTS)) potions(client);
         if (visible.contains(Widget.TARGET)) target(client);
         else previousTarget = null;
@@ -344,6 +347,33 @@ public final class GuiHud extends Module {
             centerStrip(client, HudDrag.Widget.SHORTCUTS, HudActivity.quickKeys(client), Math.max(MARGIN, y));
         }
         if (visible.contains(Widget.NOTIFICATIONS)) notifications(client);
+    }
+
+    private void staff(Minecraft client) {
+        var tracked = OrbitStaff.names();
+        if (tracked.isEmpty() && !editing(client)) return;
+
+        var onlineNames = new HashSet<String>();
+        if (client.getConnection() != null) {
+            for (var info : client.getConnection().getOnlinePlayers()) {
+                if (info.getProfile() != null && info.getProfile().name() != null) {
+                    onlineNames.add(info.getProfile().name().toLowerCase(Locale.ROOT));
+                }
+            }
+        }
+
+        var staffRows = tracked.stream()
+                .sorted(Comparator.comparing((String n) -> !onlineNames.contains(n.toLowerCase(Locale.ROOT)))
+                        .thenComparing(String::compareToIgnoreCase))
+                .limit(8)
+                .map(name -> {
+                    boolean online = onlineNames.contains(name.toLowerCase(Locale.ROOT));
+                    return new Row(HudIcon.PING, name, online ? "Online" : "", online ? "ON" : "OFF");
+                })
+                .toList();
+
+        submitTable("staff", STAFF, staffRows, HudDrag.Widget.STAFF,
+                MARGIN, Math.round(HudDrag.height() * 0.24f), 96, animateHud);
     }
 
     private void paintPanels(GuiGraphicsExtractor graphics, Minecraft client) {

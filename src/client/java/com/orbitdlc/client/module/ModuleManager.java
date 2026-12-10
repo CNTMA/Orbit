@@ -4,8 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import com.orbitdlc.client.module.Category;
-import com.orbitdlc.client.module.Module;
 
 public final class ModuleManager {
     private final Map<String, Module> modules = new LinkedHashMap<>();

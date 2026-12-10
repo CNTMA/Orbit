@@ -28,6 +28,7 @@
     "player.ViewmodelMixin",
     "player.SwingAnimationsMixin",
     "player.SprintMixin",
+    "player.SpeedMixin",
     "ui.WindowTitleMixin",
     "combat.WindChargeMixin",
     "combat.MaceSmashMixin",
@@ -55,6 +56,8 @@
     "cosmetics.CSKnivesHeldItemMixin",
     "cosmetics.SwordCosmeticsMixin", "KeyboardInputMixin",
     "EntityTurnMixin", "EntityViewMixin", "MinecraftAccessor", "FastLoadMixin", "ChatFilterMixin", "MinecraftBindsMixin",
+    "LocalPlayerViewMixin",
+    "CameraViewMixin",
     "BindsChatMixin", "AutoFishMixin",
     "NoPushMixin"
   ],
@@ -62,6 +65,3 @@
     "defaultRequire": 1
   }
 }
-
-
-

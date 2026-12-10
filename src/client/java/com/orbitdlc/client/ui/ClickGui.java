@@ -361,6 +361,9 @@ public final class ClickGui extends Screen {
             case Snow snow -> snow.settings(this);
             case AutoTool tool -> tool.settings(this);
             case Fly fly -> fly.settings(this);
+            case Speed speed -> speed.settings(this);
+            case AutoAuth auth -> auth.settings(this);
+            case AntiAfk afk -> afk.settings(this);
             case Freecam cam -> cam.settings(this);
             case NoFall fall -> fall.settings(this);
             case ThirdPerson person -> person.settings(this);
